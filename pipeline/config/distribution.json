@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "default_policy": "generate_only_no_auto_publish",
+  "gates": {
+    "G1": "仅 V1/V2（已核验）进入对外分发；V3/V4 拦截",
+    "G2": "额度/规模/日期与原文逐字比对，同口径方可汇总；大额变动须人工复核",
+    "G3": "禁用未证实绝对化表述、非公开信息、投资宣传用语",
+    "G4": "公众号群发必须编辑提交+发布负责人确认双人留痕；系统永不自动群发",
+    "G5": "幂等键 (业务日期, 渠道, 内容哈希)，同哈希 24h 内不重复推送",
+    "G6": "核心官方源失败率>50% 或 S3/S4 异常或 V4 冲突>阈值时，停止全部分发"
+  },
+  "channels": {
+    "cloudserver": {"enabled": false, "mode": "webhook_hmac", "target": "", "secret_alias": "QFLP_WEBHOOK_TOKEN", "idempotency_header": "X-Request-Id: YYYY-MM-DD", "rollback_versions": 7, "note": "凭证存环境变量；未配置前仅生成 API-ready JSON/CSV 包"},
+    "staticsite": {"enabled": false, "mode": "workbuddy_sites_deploy", "directory": "./qflp-intel/site", "domain_prefix": "qflp-pilot-intel", "auto_publish": false, "note": "WEB 发布需当轮用户明确授权；默认 03:00 生成产物并等待人工确认发布"},
+    "github_pages": {"enabled": true, "mode": "github_contents_api", "owner": "nt96119", "repo": "qflp-pilot-intel", "branch": "main", "sync_time": "03:07 UTC+8", "automation_id": "326f6046-cd29-4317-82d6-9c0e209ec6b5", "secret_alias": "GITHUB_TOKEN (Windows 用户环境变量)", "pages_url": "https://nt96119.github.io/qflp-pilot-intel/", "note": "由独立 03:07 自动化任务执行 build_gh_pages.py + push_to_github.py；仅同步已核验可公开数据，Pages 站点需在仓库 Settings → Pages 手动开启一次（main / root）"},
+    "wechat": {"enabled": false, "mode": "draft_markdown_only", "target": "", "secret_alias": "WECHAT_MP_APPSECRET", "auto_group_send": false, "note": "仅生成排版稿与待审清单；草稿箱需已认证企业主体+自建服务端调用 draft/add"}
+  }
+}
