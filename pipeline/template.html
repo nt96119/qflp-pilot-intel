@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全国 QFLP / QDLP / QDII 试点情报工作台</title>
+<style>
+:root {
+  --bg-frame: #101722;
+  --bg-sidebar: #131C28;
+  --bg-sidebar-subtle: #182231;
+  --bg-sidebar-hover: #1B2736;
+  --bg-sidebar-active: #223248;
+  --bg-sidebar-elevated: #263548;
+  --bg-canvas: #F4F6F8;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #F8FAFC;
+  --bg-surface-hover: #F1F5F9;
+  --bg-surface-selected: #EDF3F9;
+  --bg-overlay: rgba(16,23,34,.48);
+  --bg-scrim: rgba(16,23,34,.22);
+  --border-subtle: #E6EAF0;
+  --border-default: #D8DFE8;
+  --border-strong: #C2CCD9;
+  --border-frame: #253344;
+  --border-frame-strong: #33465C;
+  --color-primary: #244C6E;
+  --color-primary-hover: #1C3E5C;
+  --color-primary-active: #16334C;
+  --color-primary-soft: #EAF1F7;
+  --color-primary-border: #C6D8E8;
+  --color-accent: #B0844A;
+  --color-accent-hover: #957038;
+  --color-accent-soft: #F8F1E6;
+  --color-accent-border: #E7D4B8;
+  --color-up: #C6362F;
+  --color-up-soft: #FCECEA;
+  --color-up-border: #F2C8C4;
+  --color-down: #16825A;
+  --color-down-soft: #E7F5EF;
+  --color-down-border: #BDE3D2;
+  --color-warn: #B5761A;
+  --color-warn-soft: #FCF3E4;
+  --color-warn-border: #EFD8B0;
+  --color-info: #2C6690;
+  --color-info-soft: #EAF3F9;
+  --color-neutral: #64748B;
+  --color-neutral-soft: #EEF1F5;
+  --v-blue: #1A73E8;
+  --v-blue-soft: #E8F1FE;
+  --v-orange: #E37400;
+  --v-orange-soft: #FEF0E2;
+  --text-primary: #16212E;
+  --text-secondary: #45566A;
+  --text-tertiary: #64748B;
+  --text-placeholder: #7C8B9E;
+  --text-link: #244C6E;
+  --text-inverse: #F3F6FA;
+  --text-inverse-secondary: #B4C2D4;
+  --text-inverse-tertiary: #8FA0B5;
+  --radius-xs: 3px; --radius-sm: 5px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
+  --shadow-xs: 0 1px 2px rgba(16,23,34,.04);
+  --shadow-sm: 0 1px 3px rgba(16,23,34,.06), 0 1px 2px rgba(16,23,34,.04);
+  --shadow-md: 0 4px 12px rgba(16,23,34,.08), 0 1px 3px rgba(16,23,34,.05);
+  --shadow-lg: 0 12px 32px rgba(16,23,34,.14), 0 2px 8px rgba(16,23,34,.06);
+  --shadow-drawer: -8px 0 32px rgba(16,23,34,.14);
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px;
+  --space-8:32px; --space-10:40px; --space-12:48px;
+  --font-2xs:10px; --font-xs:11px; --font-sm:12px; --font-base:13px; --font-md:14px;
+  --font-lg:16px; --font-xl:20px; --font-2xl:26px; --font-3xl:32px;
+  --lh-tight:1.25; --lh-base:1.5; --lh-relaxed:1.65;
+  --font-sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-num:"SF Mono","JetBrains Mono","Roboto Mono","DIN Alternate","Bahnschrift",ui-monospace,Menlo,monospace;
+  --topbar-h:56px; --sidebar-w:224px; --sidebar-w-mini:60px; --drawer-w:480px; --modal-w:520px;
+  --content-max:1600px; --kpi-h:96px; --filterbar-h:52px; --row-h:42px; --row-h-compact:36px;
+  --ease:cubic-bezier(.2,.7,.2,1); --dur-fast:120ms; --dur-base:180ms; --dur-slow:260ms;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--font-sans);font-size:var(--font-base);line-height:var(--lh-base);color:var(--text-primary);background:var(--bg-canvas);-webkit-font-smoothing:antialiased}
+.num,td.num,th.num,.kpi-value{font-family:var(--font-num);font-variant-numeric:tabular-nums;text-align:right;letter-spacing:-.01em}
+button,input,select,textarea{font-family:inherit}
+a{color:var(--text-link);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.frame :focus-visible,.topbar :focus-visible,.sidebar :focus-visible{outline-color:var(--color-accent)}
+.icon{width:16px;height:16px;flex:none;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── 顶栏 ───────────────────────────────────────── */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);background:var(--bg-frame);border-bottom:1px solid var(--border-frame);display:flex;align-items:center;z-index:40;color:var(--text-inverse)}
+.brand{width:var(--sidebar-w);flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;height:100%;border-right:1px solid var(--border-frame)}
+.brand-mark{width:16px;height:16px;background:var(--color-accent);transform:rotate(45deg);border-radius:2px;flex:none}
+.brand-title{font-size:14px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.brand-sub{font-size:10px;color:var(--text-inverse-tertiary);letter-spacing:.06em;margin-top:-2px}
+.topbar-mid{flex:1;display:flex;align-items:center;gap:10px;padding:0 20px;min-width:0}
+.sync-text{font-size:12px;color:var(--text-inverse-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync-next{font-size:11px;color:var(--text-inverse-tertiary);white-space:nowrap}
+.v-divider{width:1px;height:14px;background:var(--border-frame-strong);flex:none}
+.topbar-right{display:flex;align-items:center;gap:8px;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;font-size:var(--font-sm);font-weight:500;border-radius:var(--radius-sm);border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+.btn:disabled{opacity:.48;cursor:not-allowed}
+.btn-primary{background:var(--color-primary);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--color-primary-hover)}
+.btn-primary:active:not(:disabled){background:var(--color-primary-active)}
+.btn-secondary{background:var(--bg-surface);color:var(--text-primary);border-color:var(--border-default);box-shadow:var(--shadow-xs)}
+.btn-secondary:hover:not(:disabled){background:var(--bg-surface-hover);border-color:var(--border-strong)}
+.btn-accent{background:var(--color-accent-soft);color:var(--color-accent-hover);border-color:var(--color-accent-border)}
+.btn-accent:hover:not(:disabled){background:#F3E7D5}
+.btn-ghost{background:transparent;color:var(--text-secondary)}
+.btn-ghost:hover:not(:disabled){background:var(--bg-surface-hover);color:var(--text-primary)}
+.btn-sm{height:26px;padding:0 8px;font-size:var(--font-xs)}
+.btn-icon{width:32px;padding:0}
+.btn-on-dark{background:rgba(255,255,255,.08);color:var(--text-inverse);border-color:var(--border-frame-strong)}
+.btn-on-dark:hover{background:rgba(255,255,255,.14)}
+.btn-on-dark-accent{background:rgba(176,132,74,.18);color:#E9CFA9;border-color:rgba(176,132,74,.5)}
+.btn-on-dark-accent:hover{background:rgba(176,132,74,.28)}
+
+/* ── 侧栏 ───────────────────────────────────────── */
+.sidebar{position:fixed;top:var(--topbar-h);left:0;bottom:0;width:var(--sidebar-w);background:var(--bg-sidebar);border-right:1px solid var(--border-frame);display:flex;flex-direction:column;z-index:30;transition:width var(--dur-base) var(--ease),transform var(--dur-base) var(--ease)}
+.nav-scroll{flex:1;overflow-y:auto;padding-bottom:12px}
+.nav-group-title{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--text-inverse-tertiary);padding:16px 16px 6px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;height:36px;margin:2px 8px;padding:0 12px;border-radius:var(--radius-sm);color:var(--text-inverse-secondary);cursor:pointer;border:0;background:transparent;width:calc(100% - 16px);text-align:left;font-size:13px;font-weight:450;position:relative}
+.nav-item:hover{background:var(--bg-sidebar-hover);color:var(--text-inverse)}
+.nav-item.is-active{background:var(--bg-sidebar-active);color:var(--text-inverse);font-weight:500}
+.nav-item.is-active::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:2px;background:var(--color-accent);border-radius:2px}
+.nav-item.is-active .icon{color:var(--color-accent)}
+.nav-label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-badge{min-width:20px;height:18px;padding:0 6px;border-radius:var(--radius-pill);background:var(--bg-sidebar-elevated);color:var(--text-inverse-secondary);font-family:var(--font-num);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.nav-badge.is-new{background:var(--color-up-soft);color:var(--color-up)}
+.nav-badge.is-warn{background:var(--color-warn-soft);color:var(--color-warn)}
+.sidebar-foot{height:48px;border-top:1px solid var(--border-frame);display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:var(--text-inverse-tertiary);font-size:11px;gap:6px}
+.sidebar-foot .status-text{color:var(--text-inverse-secondary)}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--color-neutral);flex:none}
+.status-dot.is-ok{background:var(--color-down)}
+.status-dot.is-warn{background:var(--color-warn)}
+.status-dot.is-error{background:var(--color-up)}
+.status-dot.is-syncing{background:var(--color-info);animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(44,102,144,.45)}50%{opacity:.65;box-shadow:0 0 0 4px rgba(44,102,144,0)}}
+.status-text{display:inline-flex;align-items:center;gap:6px;font-size:var(--font-xs);color:var(--text-secondary)}
+.sidebar.is-mini{width:var(--sidebar-w-mini)}
+.sidebar.is-mini .brand{width:var(--sidebar-w-mini);justify-content:center;padding:0}
+.sidebar.is-mini .nav-label,.sidebar.is-mini .nav-badge,.sidebar.is-mini .nav-group-title,.sidebar.is-mini .foot-text{display:none}
+.sidebar.is-mini .nav-item{justify-content:center;padding:0}
+.sidebar.is-mini .nav-item::before{left:-8px}
+body.sidebar-mini .topbar .brand{width:var(--sidebar-w-mini);justify-content:center;padding:0}
+body.sidebar-mini .topbar .brand-title,body.sidebar-mini .topbar .brand-sub{display:none}
+body.sidebar-mini .canvas{margin-left:var(--sidebar-w-mini)}
+.sidebar-mask{position:fixed;inset:0;background:var(--bg-overlay);z-index:25;display:none}
+.sidebar-mask.is-open{display:block}
+
+/* ── 画布 ───────────────────────────────────────── */
+.canvas{margin-left:var(--sidebar-w);padding-top:var(--topbar-h);min-height:100vh;transition:margin-left var(--dur-base) var(--ease)}
+.canvas-inner{max-width:var(--content-max);margin:0 auto;padding:24px 28px 40px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.page-title{font-size:var(--font-xl);font-weight:600;line-height:1.3;margin:0}
+.page-sub{font-size:var(--font-sm);color:var(--text-tertiary);margin-top:4px}
+.page-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.summary-pill{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:var(--radius-pill);background:var(--color-up-soft);border:1px solid var(--color-up-border);color:var(--color-up);font-size:var(--font-sm);font-weight:500;cursor:pointer}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi-card{position:relative;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:var(--space-4);min-height:var(--kpi-h);box-shadow:var(--shadow-xs);display:flex;flex-direction:column;justify-content:space-between}
+.kpi-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;border-radius:0 2px 2px 0;background:var(--color-accent);opacity:.55}
+.kpi-label{font-size:var(--font-sm);color:var(--text-tertiary);font-weight:500;display:flex;align-items:center;gap:5px}
+.kpi-main{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.kpi-value{font-size:var(--font-2xl);font-weight:600;line-height:var(--lh-tight);color:var(--text-primary)}
+.kpi-unit{font-size:var(--font-sm);color:var(--text-tertiary)}
+.kpi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:var(--font-xs)}
+.kpi-delta{font-size:var(--font-xs);font-weight:500;display:inline-flex;align-items:center;gap:3px}
+.delta-up{color:var(--color-up)}
+.delta-down{color:var(--color-down)}
+.delta-flat{color:var(--color-neutral)}
+.kpi-note{color:var(--text-tertiary);font-size:var(--font-2xs)}
+
+.filter-bar{display:flex;align-items:center;gap:var(--space-2);min-height:var(--filterbar-h);padding:8px 12px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);flex-wrap:wrap;margin-bottom:16px}
+.filter-input{height:30px;min-width:190px;flex:1 1 200px;max-width:280px;padding:0 10px;font-size:var(--font-sm);color:var(--text-primary);background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-sm)}
+.filter-input::placeholder{color:var(--text-placeholder)}
+.filter-input:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-soft);outline:none}
+.filter-select{height:30px;padding:0 26px 0 10px;font-size:var(--font-sm);color:var(--text-primary);background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-sm);cursor:pointer}
+.segmented{display:inline-flex;padding:2px;background:var(--bg-surface-alt);border:1px solid var(--border-subtle);border-radius:var(--radius-sm)}
+.segmented button{height:26px;padding:0 10px;border:0;background:transparent;font-size:var(--font-xs);font-weight:500;color:var(--text-secondary);border-radius:var(--radius-xs);cursor:pointer;transition:all var(--dur-fast) var(--ease)}
+.segmented button[aria-pressed="true"]{background:var(--color-primary);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--radius-pill);border:1px solid var(--border-default);background:var(--bg-surface);color:var(--text-secondary);font-size:var(--font-sm);cursor:pointer;white-space:nowrap;transition:all var(--dur-fast) var(--ease)}
+.chip:hover{border-color:var(--border-strong);background:var(--bg-surface-hover)}
+.chip[aria-pressed="true"]{background:var(--color-primary-soft);color:var(--color-primary);border-color:var(--color-primary-border);font-weight:500}
+.filter-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:-8px;margin-bottom:12px}
+.chip-removable{background:var(--color-primary-soft);color:var(--color-primary);border-color:var(--color-primary-border);height:24px;font-size:var(--font-xs)}
+
+.grid-12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-4{grid-column:span 4}.span-6{grid-column:span 6}
+.card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);box-shadow:var(--shadow-xs)}
+.card-head{padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title{font-size:var(--font-md);font-weight:600;margin:0}
+.card-sub{font-size:var(--font-xs);color:var(--text-tertiary);margin-top:2px}
+.card-body{padding:16px}
+.table-card{overflow:hidden}
+.table-scroll{overflow-x:auto;max-height:640px;overflow-y:auto}
+.data-table{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--font-sm)}
+.data-table th{position:sticky;top:0;z-index:2;height:36px;padding:0 12px;text-align:left;font-size:var(--font-xs);font-weight:600;color:var(--text-tertiary);background:var(--bg-surface-alt);border-bottom:1px solid var(--border-subtle);white-space:nowrap;user-select:none}
+.data-table th.num{text-align:right}
+.data-table th.sortable{cursor:pointer}
+.data-table th.sortable:hover{color:var(--text-primary)}
+.data-table th .sort-ind{display:inline-block;margin-left:4px;color:var(--color-primary);font-size:10px}
+.data-table td{height:var(--row-h);padding:0 12px;border-bottom:1px solid var(--border-subtle);color:var(--text-primary);vertical-align:middle;white-space:nowrap}
+.data-table.compact td{height:var(--row-h-compact)}
+.data-table tbody tr{transition:background var(--dur-fast) var(--ease)}
+.data-table tbody tr.clickable{cursor:pointer}
+.data-table tbody tr:hover{background:var(--bg-surface-hover)}
+.data-table tbody tr.is-selected{background:var(--bg-surface-selected)}
+.data-table tbody tr:last-child td{border-bottom:0}
+.cell-strong{font-weight:600;color:var(--text-primary)}
+.cell-sub{display:block;font-size:var(--font-xs);color:var(--text-tertiary);margin-top:1px;white-space:normal}
+.cell-clamp{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+mark{background:var(--color-accent-soft);color:var(--text-primary);border-radius:2px;padding:0 2px}
+
+.badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:var(--radius-xs);font-size:var(--font-2xs);font-weight:600;line-height:1;border:1px solid transparent;white-space:nowrap}
+.badge-neutral{background:var(--color-neutral-soft);color:var(--text-secondary);border-color:var(--border-subtle)}
+.badge-primary{background:var(--color-primary-soft);color:var(--color-primary);border-color:var(--color-primary-border)}
+.badge-accent{background:var(--color-accent-soft);color:var(--color-accent-hover);border-color:var(--color-accent-border)}
+.badge-up{background:var(--color-up-soft);color:var(--color-up);border-color:var(--color-up-border)}
+.badge-down{background:var(--color-down-soft);color:var(--color-down);border-color:var(--color-down-border)}
+.badge-warn{background:var(--color-warn-soft);color:var(--color-warn);border-color:var(--color-warn-border)}
+.badge-verified{background:var(--v-blue-soft);color:var(--v-blue);border-color:#C3DDFD}
+.badge-pending{background:var(--color-warn-soft);color:var(--color-warn);border-color:var(--color-warn-border)}
+.badge-doubt{background:var(--v-orange-soft);color:var(--v-orange);border-color:#F6CFA8}
+.delta-up{color:var(--color-up)}.delta-down{color:var(--color-down)}.delta-flat{color:var(--color-neutral)}
+
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center}
+.empty-state svg{width:56px;height:56px;color:var(--border-strong);margin-bottom:12px}
+.empty-title{font-size:var(--font-md);font-weight:600;color:var(--text-primary)}
+.empty-desc{font-size:var(--font-sm);color:var(--text-tertiary);margin:6px 0 16px;max-width:360px}
+.empty-actions{display:flex;gap:8px}
+.footnote{font-size:var(--font-xs);color:var(--text-tertiary);padding:12px 0 0;line-height:1.7;border-top:1px solid var(--border-subtle);margin-top:8px}
+
+.bar-row{display:grid;grid-template-columns:150px 1fr 92px;align-items:center;gap:10px;margin-bottom:9px;font-size:var(--font-sm)}
+.bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary)}
+.bar-track{height:10px;border-radius:var(--radius-xs);background:var(--bg-surface-alt);overflow:hidden;display:flex}
+.bar-fill{height:100%;background:var(--color-primary);border-radius:var(--radius-xs);transition:width var(--dur-slow) var(--ease)}
+.bar-fill.accent{background:var(--color-accent)}
+.bar-fill.up{background:var(--color-up)}
+.bar-fill.down{background:var(--color-down)}
+.bar-val{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--font-xs);color:var(--text-tertiary);margin-top:10px}
+.legend-item{display:inline-flex;align-items:center;gap:5px}
+.legend-swatch{width:9px;height:9px;border-radius:2px;display:inline-block}
+.matrix{display:grid;gap:4px;font-size:var(--font-xs)}
+.matrix-row{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:4px;align-items:center}
+.matrix-cell{height:30px;border-radius:var(--radius-xs);display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:600;background:#F8FAFC;color:var(--text-tertiary)}
+.matrix-cell.hot{background:#244C6E;color:#fff}
+.matrix-cell.mid{background:#EAF1F7;color:var(--color-primary)}
+.matrix-cell.low{background:#F8F1E6;color:var(--color-accent-hover)}
+
+.channel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.channel-card{position:relative;padding:16px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-md);cursor:pointer;transition:all var(--dur-fast) var(--ease)}
+.channel-card:hover{border-color:var(--color-primary-border);box-shadow:var(--shadow-sm)}
+.channel-card.is-active{border-color:var(--color-primary);box-shadow:0 0 0 2px var(--color-primary-soft)}
+.channel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.channel-name{font-size:var(--font-md);font-weight:600;display:flex;align-items:center;gap:8px}
+.channel-meta{font-size:var(--font-xs);color:var(--text-tertiary);line-height:1.8}
+.channel-meta strong{color:var(--text-secondary);font-weight:500}
+.notice{background:var(--color-info-soft);border:1px solid var(--color-primary-border);border-left:3px solid var(--color-info);border-radius:var(--radius-sm);padding:10px 14px;font-size:var(--font-sm);color:var(--text-secondary);line-height:1.7;margin-bottom:16px}
+.notice strong{color:var(--text-primary)}
+.notice.warn{background:var(--color-warn-soft);border-color:var(--color-warn-border);border-left-color:var(--color-warn)}
+
+/* ── 抽屉 / 弹窗 / 命令面板 / Toast ─────────────── */
+.drawer-mask{position:fixed;inset:0;background:var(--bg-overlay);z-index:90;opacity:0;pointer-events:none;transition:opacity var(--dur-base) var(--ease)}
+.drawer-mask.is-open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(var(--drawer-w),100vw);background:var(--bg-surface);box-shadow:var(--shadow-drawer);z-index:100;display:flex;flex-direction:column;transform:translateX(100%);transition:transform var(--dur-slow) var(--ease)}
+.drawer.is-open{transform:translateX(0)}
+.drawer-head{padding:16px 20px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+.drawer-title{font-size:var(--font-lg);font-weight:600;line-height:var(--lh-tight)}
+.drawer-sub{font-size:var(--font-xs);color:var(--text-tertiary);margin-top:4px}
+.drawer-tabs{display:flex;gap:20px;padding:0 20px;border-bottom:1px solid var(--border-subtle);overflow-x:auto}
+.drawer-tab{height:40px;border:0;border-bottom:2px solid transparent;background:none;font-size:var(--font-sm);color:var(--text-tertiary);cursor:pointer;white-space:nowrap}
+.drawer-tab[aria-selected="true"]{color:var(--color-primary);border-bottom-color:var(--color-primary);font-weight:600}
+.drawer-body{flex:1;overflow-y:auto;padding:20px}
+.drawer-foot{padding:12px 20px;border-top:1px solid var(--border-subtle);background:var(--bg-surface-alt);display:flex;gap:8px;justify-content:flex-end}
+.entity-group{margin-bottom:18px}
+.entity-group-title{font-size:var(--font-xs);font-weight:600;color:var(--text-tertiary);letter-spacing:.06em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.entity-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);margin-bottom:6px}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;font-size:var(--font-sm);margin-bottom:16px}
+.kv dt{color:var(--text-tertiary);font-size:var(--font-xs)}
+.kv dd{margin:0;color:var(--text-primary);word-break:break-word}
+
+.modal-backdrop{position:fixed;inset:0;background:var(--bg-scrim);z-index:105;display:none;align-items:center;justify-content:center}
+.modal-backdrop.is-open{display:flex}
+.modal{width:min(var(--modal-w),calc(100vw - 32px));max-height:calc(100vh - 64px);background:var(--bg-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between}
+.modal-body{padding:20px;overflow-y:auto}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--border-subtle);background:var(--bg-surface-alt);display:flex;gap:8px;justify-content:flex-end}
+.form-field{margin-bottom:14px}
+.form-label{display:block;font-size:var(--font-xs);font-weight:600;color:var(--text-secondary);margin-bottom:6px}
+.form-input,.form-select,.form-textarea{width:100%;height:32px;padding:0 10px;font-size:var(--font-sm);color:var(--text-primary);background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-sm)}
+.form-textarea{height:76px;padding:8px 10px;resize:vertical}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-soft)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);margin-bottom:8px}
+.toggle-row strong{font-size:var(--font-sm);font-weight:600}
+
+.cmd-backdrop{position:fixed;inset:0;background:var(--bg-overlay);z-index:120;display:none;justify-content:center;align-items:flex-start;padding-top:12vh}
+.cmd-backdrop.is-open{display:flex}
+.cmd{width:min(600px,calc(100vw - 32px));background:var(--bg-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);overflow:hidden;display:flex;flex-direction:column}
+.cmd-input{height:52px;padding:0 16px;border:0;border-bottom:1px solid var(--border-subtle);font-size:var(--font-md);outline:none}
+.cmd-list{max-height:380px;overflow-y:auto;padding:8px}
+.cmd-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:var(--font-sm)}
+.cmd-item:hover,.cmd-item.is-sel{background:var(--color-primary-soft)}
+.cmd-item .icon{color:var(--text-tertiary)}
+.cmd-hint{padding:8px 16px;border-top:1px solid var(--border-subtle);font-size:var(--font-xs);color:var(--text-tertiary);background:var(--bg-surface-alt)}
+.dropdown{position:absolute;right:16px;top:calc(var(--topbar-h) - 6px);width:260px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);z-index:60;display:none;color:var(--text-primary)}
+.dropdown.is-open{display:block}
+.dropdown-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer;font-size:var(--font-sm);border-bottom:1px solid var(--border-subtle)}
+.dropdown-item:hover{background:var(--bg-surface-hover)}
+.dropdown-head{padding:10px 14px;font-size:var(--font-xs);font-weight:600;color:var(--text-tertiary);background:var(--bg-surface-alt);border-bottom:1px solid var(--border-subtle)}
+.toast-stack{position:fixed;top:calc(var(--topbar-h) + 12px);right:16px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{pointer-events:auto;width:320px;min-height:44px;padding:10px 12px;background:var(--bg-surface);border:1px solid var(--border-default);border-left:3px solid var(--color-info);border-radius:var(--radius-sm);box-shadow:var(--shadow-md);display:flex;align-items:center;gap:10px;font-size:var(--font-sm);animation:toastIn var(--dur-base) var(--ease)}
+.toast.is-success{border-left-color:var(--color-down)}
+.toast.is-warn{border-left-color:var(--color-warn)}
+.toast.is-error{border-left-color:var(--color-up)}
+@keyframes toastIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.skeleton{border-radius:var(--radius-xs);background:linear-gradient(90deg,#EDF1F5 0%,#F7F9FB 50%,#EDF1F5 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.brief h3{font-size:var(--font-md);font-weight:600;margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border-subtle)}
+.brief p{margin:6px 0;font-size:var(--font-sm);color:var(--text-secondary)}
+.brief ul{margin:6px 0;padding-left:18px;font-size:var(--font-sm);color:var(--text-secondary)}
+.brief li{margin:4px 0}
+.brief .quote{border-left:2px solid var(--color-accent);padding-left:10px;color:var(--text-tertiary);font-size:var(--font-xs)}
+@media(max-width:1199px){:root{--sidebar-w:60px}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand{justify-content:center;padding:0}.brand-title,.brand-sub,.nav-label,.nav-badge,.nav-group-title,.foot-text{display:none}.nav-item{justify-content:center;padding:0}.span-8,.span-4{grid-column:span 12}}
+@media(max-width:959px){.sidebar{position:fixed;transform:translateX(-100%);width:260px;z-index:35}.sidebar.is-open{transform:translateX(0)}.sidebar .brand{width:260px;justify-content:flex-start;padding:0 16px}.sidebar .brand-title,.sidebar .brand-sub,.sidebar .nav-label,.sidebar .nav-badge,.sidebar .nav-group-title,.sidebar .foot-text{display:block;display:initial}.sidebar .nav-item{justify-content:flex-start;padding:0 12px}.topbar .brand{width:auto;min-width:56px;padding:0 12px}.canvas{margin-left:0}.channel-grid{grid-template-columns:1fr}.topbar-mid{padding:0 10px}.sync-next{display:none}}
+@media(max-width:719px){.canvas-inner{padding:16px}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-value{font-size:22px}.span-6{grid-column:span 12}.topbar-right .btn-kbd{display:none}}
+@media(max-width:479px){:root{--topbar-h:52px;--drawer-w:100vw}.brand-title{display:none}.sync-text{font-size:11px}.bar-row{grid-template-columns:100px 1fr 72px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 21h18M4 10h16M5 10l7-6 7 6M6 10v11M10 10v11M14 10v11M18 10v11"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><path d="M2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M5 17l7-5 7 5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-5M12 16V7M17 16v-8"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-empty" viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="4"/><path d="M10 24h44M20 34h24M20 42h14"/></symbol>
+</svg>
+
+<header class="topbar frame">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"></div>
+    <div><div class="brand-title">QFLP 试点情报终端</div><div class="brand-sub">QFLP · QDLP · QDII</div></div>
+  </div>
+  <div class="topbar-mid">
+    <span class="status-dot is-ok" id="syncDot"></span>
+    <span class="sync-text" id="syncText">数据更新于 2026-12-30（历史全量补录）</span>
+    <span class="v-divider"></span>
+    <span class="sync-next">每日 03:00 自动更新</span>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-on-dark btn-kbd" id="btnCmd" title="搜索 (Ctrl+K)"><svg class="icon"><use href="#i-search"/></svg><span>搜索</span><span style="opacity:.55;font-size:10px">⌘K</span></button>
+    <button class="btn btn-on-dark-accent" id="btnDist" aria-expanded="false"><svg class="icon"><use href="#i-send"/></svg><span>分发输出</span><svg class="icon" style="width:12px;height:12px"><use href="#i-chevron"/></svg></button>
+    <button class="btn btn-on-dark btn-icon" id="btnMenu" title="菜单"><svg class="icon"><use href="#i-menu"/></svg></button>
+  </div>
+  <div class="dropdown" id="distDropdown">
+    <div class="dropdown-head">输出分发 · 渠道状态</div>
+    <div class="dropdown-item" data-open-dist="cloudserver"><span>云服务器 <span class="badge badge-warn">需配置</span></span><span class="status-dot is-warn"></span></div>
+    <div class="dropdown-item" data-open-dist="staticsite"><span>静态托管站点 <span class="badge badge-primary">可发布</span></span><span class="status-dot is-ok"></span></div>
+    <div class="dropdown-item" data-open-dist="wechat"><span>公众号输出 <span class="badge badge-neutral">仅草稿建议</span></span><span class="status-dot"></span></div>
+    <div class="dropdown-item" data-nav="distribution"><span style="color:var(--color-primary);font-weight:600">进入分发中心 →</span><span></span></div>
+  </div>
+</header>
+<div class="sidebar-mask" id="sidebarMask"></div>
+<aside class="sidebar frame" id="sidebar">
+  <div class="nav-scroll" id="navList"></div>
+  <div class="sidebar-foot">
+    <span class="status-text"><span class="status-dot is-ok"></span><span class="foot-text">03:00 自动同步已设</span></span>
+    <button class="btn btn-ghost btn-sm" id="btnCollapse" title="折叠侧栏" style="color:var(--text-inverse-tertiary);padding:0 6px"><svg class="icon"><use href="#i-menu"/></svg></button>
+  </div>
+</aside>
+
+<main class="canvas" id="canvas">
+  <div class="canvas-inner" id="app"></div>
+</main>
+
+<div class="drawer-mask" id="drawerMask"></div>
+<section class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-head">
+    <div style="min-width:0"><div class="drawer-title" id="drawerTitle"></div><div class="drawer-sub" id="drawerSub"></div></div>
+    <button class="btn btn-ghost btn-icon" id="btnCloseDrawer" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="drawer-tabs" id="drawerTabs"></div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot"><button class="btn btn-secondary" id="btnDrawerExport">导出该案例</button><button class="btn btn-primary" id="btnDrawerClose">完成</button></div>
+</section>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><div class="drawer-title" id="modalTitle">分发输出配置</div><button class="btn btn-ghost btn-icon" id="btnCloseModal"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot"><button class="btn btn-secondary" id="btnModalCancel">取消</button><button class="btn btn-primary" id="btnModalSave">保存配置</button></div>
+  </div>
+</div>
+
+<div class="cmd-backdrop" id="cmdBackdrop">
+  <div class="cmd" role="dialog" aria-modal="true" aria-label="全局搜索">
+    <input class="cmd-input" id="cmdInput" placeholder="搜索城市、政策文号、基金案例、LP / GP / 被投企业…" autocomplete="off">
+    <div class="cmd-list" id="cmdList"></div>
+    <div class="cmd-hint">↑↓ 选择 · Enter 跳转并下钻 · Esc 关闭</div>
+  </div>
+</div>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script>
+const DATA = __DATA_JSON__;
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (v, d=2) => (v===''||v==null||isNaN(+v)) ? '' : (+v).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtMoney = (v, cur) => (v===''||v==null||isNaN(+v)) ? '<span style="color:var(--text-placeholder)">未披露</span>' : (cur==='USD'?'USD ':'¥ ') + num(v,2) + ' 亿';
+const fmtDelta = v => {
+  if (v===''||v==null||+v===0||isNaN(+v)) return '<span class="delta-flat">— 0</span>';
+  return +v>0 ? `<span class="delta-up">▲ +${num(v,2)}</span>` : `<span class="delta-down">▼ ${num(v,2)}</span>`;
+};
+const vBadge = s => {
+  if(s==='已核验') return '<span class="badge badge-verified">已核验</span>';
+  if(s==='待核验') return '<span class="badge badge-pending">待核验</span>';
+  if(s==='存疑') return '<span class="badge badge-doubt">存疑</span>';
+  return '<span class="badge badge-neutral">'+esc(s||'')+'</span>';
+};
+const badge = (txt, cls='badge-neutral') => `<span class="badge ${cls}">${esc(txt)}</span>`;
+const typeBadge = t => badge(t, t==='QFLP'?'badge-primary':t==='QDLP'?'badge-accent':'badge-neutral');
+
+const NAV = [
+ {group:'OVERVIEW · 情报总览'},
+ {id:'dashboard',label:'总览看板',icon:'i-dash',badge:()=>DATA.cases.length,badgeCls:'is-new'},
+ {id:'brief',label:'每日更新简报',icon:'i-file',badge:()=>'03:00'},
+ {group:'DATA · 核心数据'},
+ {id:'policy',label:'政策与额度',icon:'i-landmark',badge:()=>DATA.policies.length},
+ {id:'cases',label:'落地案例库',icon:'i-layers',badge:()=>DATA.cases.length},
+ {id:'entities',label:'主体图谱',icon:'i-network',badge:()=>DATA.entities.length},
+ {group:'OPERATIONS · 运营与分发'},
+ {id:'analysis',label:'行业与城市',icon:'i-chart'},
+ {id:'quality',label:'更新与质量',icon:'i-history',badge:()=>pendingCount(),badgeCls:'is-warn'},
+ {id:'distribution',label:'分发中心',icon:'i-send'},
+ {id:'metrics',label:'指标与说明',icon:'i-list'},
+ {id:'config',label:'数据源与配置',icon:'i-settings'}
+];
+const VIEW_META = {
+ dashboard:['总览看板','全国 QFLP / QDLP / QDII 试点政策、额度与落地案例全景 · 每日 03:00 更新'],
+ brief:['每日更新简报','基于当日冻结快照生成的结构化情报简报 · 仅公开来源'],
+ policy:['政策与额度','城市试点政策文件、额度口径与变更流水 · QDII 按机构核准不计入城市额度'],
+ cases:['落地案例库','基金设立、备案、签约与首笔投资案例 · 点击行下钻 LP / GP / 被投企业'],
+ entities:['主体图谱','案例关联的 GP、LP、被投企业、托管人与 QDII 机构 · 仅公开披露字段'],
+ analysis:['行业与城市','被投企业行业分布与城市 × 试点类型活跃度矩阵'],
+ quality:['更新与质量','03:00 任务执行日志、来源可信度与待核验队列'],
+ distribution:['分发中心','云服务器 / 静态托管站点 / 公众号三条输出通道与分发记录'],
+ metrics:['指标与说明','17 项指标口径字典、汇率基准与核验规则'],
+ config:['数据源与配置','分发参数、核验闸门与定时任务说明（配置保存在本机浏览器）']
+};
+const state = {
+ view:'dashboard', city:'ALL', type:'ALL', status:'ALL', q:'',
+ sortKey:'', sortDir:'desc', role:'ALL', drawerCase:null, drawerTab:'overview',
+ distChannel:'cloudserver', cmdSel:0, cmdItems:[]
+};
+const cfgKey = 'qflp_workbench_dist_cfg';
+const loadCfg = () => { try { return JSON.parse(localStorage.getItem(cfgKey)||'{}'); } catch(e){ return {}; } };
+const saveCfg = o => localStorage.setItem(cfgKey, JSON.stringify(o));
+
+function pendingCount(){ return DATA.policies.concat(DATA.cases,DATA.entities).filter(x=>x.verification_status!=='已核验').length; }
+function cities(){ return [...new Set(DATA.policies.concat(DATA.cases).map(x=>x.city_name).filter(Boolean))].sort(); }
+function byId(id){ return DATA.sources.find(s=>s.source_id===id) || {}; }
+function filtered(list, dateField){
+  return list.filter(x=>{
+    if(state.city!=='ALL' && x.city_name!==state.city) return false;
+    if(state.type!=='ALL' && x.pilot_type!==state.type) return false;
+    if(state.status!=='ALL' && x.verification_status!==state.status) return false;
+    if(state.q){
+      const hay = JSON.stringify(x).toLowerCase();
+      if(!hay.includes(state.q.toLowerCase())) return false;
+    }
+    return true;
+  });
+}
+function sortRows(rows){
+  if(!state.sortKey) return rows;
+  const k=state.sortKey, dir=state.sortDir==='asc'?1:-1;
+  return rows.slice().sort((a,b)=>{
+    const va=a[k], vb=b[k];
+    if(va===''||va==null) return 1; if(vb===''||vb==null) return -1;
+    if(!isNaN(+va) && !isNaN(+vb)) return (+va-+vb)*dir;
+    return String(va).localeCompare(String(vb),'zh-CN')*dir;
+  });
+}
+function toast(msg, kind='info'){
+  const el=document.createElement('div'); el.className='toast'+(kind==='success'?' is-success':kind==='warn'?' is-warn':kind==='error'?' is-error':'');
+  el.innerHTML=`<span class="status-dot ${kind==='success'?'is-ok':kind==='warn'?'is-warn':kind==='error'?'is-error':'is-syncing'}"></span><span>${esc(msg)}</span>`;
+  $('#toastStack').appendChild(el); setTimeout(()=>el.remove(),2800);
+}
+function renderNav(){
+  $('#navList').innerHTML = NAV.map(n=> n.group
+    ? `<div class="nav-group-title">${esc(n.group)}</div>`
+    : `<button class="nav-item ${state.view===n.id?'is-active':''}" data-nav="${n.id}" aria-current="${state.view===n.id?'page':'false'}" title="${esc(n.label)}">
+         <svg class="icon"><use href="#${n.icon}"/></svg><span class="nav-label">${esc(n.label)}</span>
+         ${n.badge?`<span class="nav-badge ${n.badgeCls||''}">${esc(n.badge())}</span>`:''}
+       </button>`).join('');
+}
+function kpiCard(label, value, unit, deltaHtml, note, metric){
+  return `<div class="kpi-card"><div class="kpi-label" title="${esc(metric||'')}">${esc(label)}${metric?`<svg class="icon" style="width:12px;height:12px;color:var(--text-placeholder)"><use href="#i-info"/></svg>`:''}</div>
+    <div class="kpi-main"><span class="kpi-value">${value}</span>${unit?`<span class="kpi-unit">${esc(unit)}</span>`:''}</div>
+    <div class="kpi-foot"><span>${deltaHtml||''}</span><span class="kpi-note">${esc(note||'')}</span></div></div>`;
+}
+function filterBar(){
+  return `<div class="filter-bar">
+    <input class="filter-input" id="fq" placeholder="搜索城市、政策文号、基金、LP/GP/被投企业…" value="${esc(state.q)}">
+    <select class="filter-select" id="fcity"><option value="ALL">全部城市</option>${cities().map(c=>`<option ${state.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <div class="segmented" role="group" aria-label="试点类型">${['ALL','QFLP','QDLP','QDII'].map(t=>`<button data-type="${t}" aria-pressed="${state.type===t}">${t==='ALL'?'全部':t}</button>`).join('')}</div>
+    <select class="filter-select" id="fstatus"><option value="ALL">全部核验状态</option>${['已核验','待核验','存疑'].map(s=>`<option ${state.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    <button class="btn btn-ghost btn-sm" id="freset">重置</button>
+    <span style="margin-left:auto;font-size:var(--font-xs);color:var(--text-tertiary)">折算汇率 1 USD = ${DATA.meta.fx_rate} CNY（${DATA.meta.fx_date}）</span>
+  </div>` + filterTags();
+}
+function filterTags(){
+  const tags=[];
+  if(state.city!=='ALL') tags.push(['city','城市：'+state.city]);
+  if(state.type!=='ALL') tags.push(['type','类型：'+state.type]);
+  if(state.status!=='ALL') tags.push(['status','核验：'+state.status]);
+  if(state.q) tags.push(['q','关键词：'+state.q]);
+  if(!tags.length) return '';
+  return `<div class="filter-tags"><span style="font-size:var(--font-xs);color:var(--text-tertiary)">已筛选：</span>`+tags.map(([k,v])=>`<span class="chip chip-removable" data-clear="${k}">${esc(v)} ✕</span>`).join('')+`</div>`;
+}
+function emptyBlock(title, desc, action=true){
+  return `<div class="empty-state"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><use href="#i-empty"/></svg>
+   <div class="empty-title">${esc(title)}</div><div class="empty-desc">${esc(desc)}</div>
+   ${action?`<div class="empty-actions"><button class="btn btn-secondary" data-act="reset">清除筛选</button><button class="btn btn-primary" data-nav="quality">查看更新状态</button></div>`:''}</div>`;
+}
+function tableWrap(headers, rows, opts={}){
+  if(!rows.length) return emptyBlock(opts.emptyTitle||'当前筛选下暂无数据', opts.emptyDesc||'可放宽筛选条件，或前往【更新与质量】确认 03:00 采集状态。', opts.emptyAction!==false);
+  const compact = opts.compact?'compact':'';
+  return `<div class="table-card"><div class="table-scroll"><table class="data-table ${compact}">
+    <thead><tr>${headers.map(h=>{
+      const sortable = h.key && opts.sortable!==false;
+      const ind = state.sortKey===h.key ? (state.sortDir==='asc'?'↑':'↓') : '';
+      return `<th class="${h.num?'num':''} ${sortable?'sortable':''}" ${sortable?`data-sort="${h.key}"`:''} ${state.sortKey===h.key?`aria-sort="${state.sortDir==='asc'?'ascending':'descending'}"`:''}>${esc(h.label)}${ind?`<span class="sort-ind">${ind}</span>`:''}</th>`;
+    }).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`;
+}
+function sourceLink(sid){
+  const s=byId(sid);
+  return s.source_url ? `<a href="${esc(s.source_url)}" target="_blank" rel="noopener" title="${esc(s.source_name)}">来源 ↗</a>` : '<span style="color:var(--text-placeholder)">无来源</span>';
+}
+function barChart(items, opts={}){
+  const max = Math.max(1, ...items.map(x=>x.value));
+  return items.map(x=>`<div class="bar-row">
+    <span class="bar-label" title="${esc(x.title||x.label)}">${esc(x.label)}</span>
+    <div class="bar-track"><div class="bar-fill ${x.cls||''}" style="width:${Math.max(2, x.value/max*100)}%"></div></div>
+    <span class="bar-val">${esc(x.display)}</span>
+  </div>`).join('') + (opts.legend||'');
+}
+
+function calcKPIs(){
+  const p=filtered(DATA.policies), c=filtered(DATA.cases), e=filtered(DATA.entities);
+  const fx = +(DATA.meta.fx_rate||6.7002);
+  const qm = DATA.quota_master||[];
+  // R4+R8 双层防御：仅批复上限 + A级已核验 + 进合计，按 quota_scope_key 去重，先求 USD 再折算
+  let valid = qm.filter(x=>String(x.include_in_sum)==='1' && x.verification_status==='已核验'
+    && String(x.credibility_level||'').startsWith('A-') && x.quota_measure==='批复上限'
+    && (x.pilot_type==='QDLP'||x.pilot_type==='QDIE') && x.pilot_type!=='QDII');
+  if(!qm.length){
+    valid = p.filter(x=>String(x.is_aggregatable)==='1' && x.verification_status==='已核验'
+      && x.policy_status==='现行有效' && x.quota_measure==='批复上限');
+  }
+  const uniq = new Map(); valid.forEach(x=>uniq.set(x.quota_scope_key,x));
+  const qRows = [...uniq.values()];
+  const aggUsd = qRows.reduce((s,x)=>s+(+x.quota_usd_100m||0),0);
+  const aggQuota = Math.round(aggUsd*fx*10000)/10000;
+  const qdlpUsd = qRows.filter(x=>x.pilot_type==='QDLP').reduce((s,x)=>s+(+x.quota_usd_100m||0),0);
+  const qdieUsd = qRows.filter(x=>x.pilot_type==='QDIE').reduce((s,x)=>s+(+x.quota_usd_100m||0),0);
+  const qBars = qRows.slice().sort((a,b)=>(+b.quota_usd_100m||0)-(+a.quota_usd_100m||0)
+    || String(b.quota_as_of_date||'').localeCompare(String(a.quota_as_of_date||''))
+    || String(a.city_code||'').localeCompare(String(b.city_code||'')))
+    .map(x=>({label:(x.city_name||'')+(x.region_level==='省域'?'（全省）':''),
+              value:+x.quota_usd_100m||0,
+              display:num(x.quota_usd_100m,0)+' 亿美元',
+              title:(x.coverage_scope||'')+' · '+x.quota_type+' · 截至 '+(x.quota_as_of_date||'')+' · '+x.note,
+              cls:x.pilot_type==='QDIE'?'accent':'',
+              quota_id:x.quota_id,source_id:x.source_id}));
+  const onlyDisplay = qm.filter(x=>String(x.display_only)==='1').slice().sort((a,b)=>(+b.quota_usd_100m||0)-(+a.quota_usd_100m||0));
+  const shFunnel = qm.filter(x=>String(x.city_code)==='3100' && ['批复上限','已授予','已使用'].includes(x.quota_measure));
+  const verified = p.concat(c,e).filter(x=>x.verification_status==='已核验').length;
+  const total = p.length+c.length+e.length;
+  const pendingCount = DATA.meta.pending_verification_count!=null?DATA.meta.pending_verification_count:(total-verified);
+  const gpCount = new Set(e.filter(x=>x.role==='GP管理人').map(x=>x.entity_name)).size;
+  const lpCount = new Set(e.filter(x=>x.role==='LP'||x.role==='基石LP').map(x=>x.entity_name)).size;
+  const invCount = new Set(e.filter(x=>x.role==='被投企业').map(x=>x.entity_name)).size;
+  const disclosed = c.filter(x=>x.fund_size_cny_100m!=='' && x.fund_size_cny_100m!=null);
+  const disclosedSum = disclosed.reduce((s,x)=>s+(+x.fund_size_cny_100m||0),0);
+  return {p,c,e,aggQuota,aggQuotaCny:aggQuota,aggQuotaUsd:aggUsd,qdlpUsd,qdieUsd,
+          aggRegions:qRows.length,qBars,onlyDisplay,shFunnel,verified,total,
+          coverage:total?verified/total*100:0,pending:pendingCount,
+          gpCount,lpCount,invCount,disclosed,disclosedSum,
+          cityCount:new Set(p.filter(x=>x.policy_status==='现行有效').map(x=>x.city_code)).size};
+}
+
+function renderDashboard(){
+  const k=calcKPIs();
+  const chg=DATA.changes[0];
+  const cityCaseMap={};
+  k.c.filter(x=>x.verification_status==='已核验').forEach(x=>cityCaseMap[x.city_name]=(cityCaseMap[x.city_name]||0)+1);
+  const cityBars=Object.entries(cityCaseMap).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([label,value])=>({label,value,display:value+' 个'}));
+  const typeMap={QFLP:0,QDLP:0,QDII:0};
+  k.c.forEach(x=>{if(typeMap[x.pilot_type]!=null) typeMap[x.pilot_type]++});
+  const typeBars=Object.entries(typeMap).map(([label,value])=>({label,value,display:value+' 个',cls:label==='QFLP'?'':label==='QDLP'?'accent':'up'}));
+  const latest = sortRows(k.c.filter(x=>x.verification_status==='已核验').slice(), 'announced_date');
+  const topCases = (state.sortKey?sortRows(k.c):latest).slice(0,8);
+  return `
+   <div class="page-head"><div><h1 class="page-title">${VIEW_META.dashboard[0]}</h1><div class="page-sub">${VIEW_META.dashboard[1]}</div></div>
+     <div class="page-head-actions"><span class="summary-pill" data-nav="brief">基线已建 · ${DATA.policies.length} 政策 / ${DATA.cases.length} 案例 / ${DATA.entities.length} 主体</span>
+     <button class="btn btn-secondary btn-sm" data-act="export"><svg class="icon"><use href="#i-download"/></svg>导出 CSV</button></div></div>
+   <div class="notice"><strong>口径提示：</strong>「地区批复总额度」仅统计国家外汇管理局批复、A 级官方原文已核验、现行有效、口径为「批复上限」的 QDLP/QDIE 地区总额度，按 <code>quota_scope_key</code> 去重：<strong>${k.aggRegions} 个地区合计 ${num(k.aggQuotaUsd,0)} 亿美元（≈ ¥ ${num(k.aggQuotaCny,1)} 亿元）</strong>，其中纯 QDLP ${num(k.qdlpUsd,0)} 亿美元、深圳 QDIE ${num(k.qdieUsd,0)} 亿美元（深圳为 QDIE 制度，非 QDLP）。余额管理制仅为使用方式；年度新增额度、单只基金上限、累计授予/净汇出、财政奖励均不进合计；海南、横琴基础额度可按年增发，以最近一次官方批复为准。<strong>QDII 额度由国家外汇管理局按机构核准，不按城市分配，不并入地区合计。</strong>
+     ${chg?`最近额度变动：<strong>${esc(chg.announcement_date)} QDII 全国机构额度 ${fmtDelta(chg.delta_usd_100m)} 亿美元</strong>（累计 ${num(chg.after_usd_100m)} 亿美元，196 家机构）。`:''}
+     待核验汇总 ${k.pending} 条（明细不入公开分发，仅供人工复核）。</div>
+   <div class="kpi-grid">
+     ${kpiCard('试点城市覆盖', k.cityCount, '个', '<span class="delta-up">▲ 历史全量</span>', '现行有效已核验', 'M-001')}
+     ${kpiCard('地区批复总额度', num(k.aggQuotaCny,1), '亿元', '<span class="delta-flat">仅批复上限口径</span>', '≈ USD '+num(k.aggQuotaUsd,0)+' 亿 · '+k.aggRegions+' 地区', 'M-003')}
+     ${kpiCard('落地案例', k.c.length, '个', `<span class="delta-up">▲ ${k.c.filter(x=>x.verification_status==='已核验').length} 已核验</span>`, '公开披露基线', 'M-006')}
+     ${kpiCard('核验覆盖率', num(k.coverage,1), '%', `<span class="delta-flat">${k.pending} 条待核</span>`, 'T01+T02+T03', 'M-014')}
+   </div>
+   ${filterBar()}
+   <div class="grid-12">
+     <div class="card span-8"><div class="card-head"><div><div class="card-title">QDLP / QDIE 地区批复总额度（T10）</div><div class="card-sub">A 级官方原文 · 按唯一额度键去重 · 余额管理制不作为独立额度叠加</div></div><span class="badge badge-primary">合计 USD ${num(k.aggQuotaUsd,0)} 亿</span></div>
+       <div class="card-body">${k.qBars.length?barChart(k.qBars, {legend:'<div class="legend"><span class="legend-item"><span class="legend-swatch" style="background:var(--color-primary)"></span>QDLP 批复总额度</span><span class="legend-item"><span class="legend-swatch" style="background:var(--color-accent)"></span>深圳 QDIE（非 QDLP）</span></div>'}):emptyBlock('暂无额度数据','请检查 T10 主表',false)}</div></div>
+     <div class="card span-4"><div class="card-head"><div><div class="card-title">上海 QDLP 额度使用漏斗</div><div class="card-sub">仅上海披露完整三口径 · 不做全国使用率推算</div></div><span class="badge badge-neutral">样本仅 1 地</span></div>
+       <div class="card-body">${k.shFunnel.length?barChart(k.shFunnel.map(x=>({label:x.quota_type,value:+x.quota_usd_100m||0,display:num(x.quota_usd_100m,2)+' 亿美元',title:(x.note||'')+' · 截至 '+x.quota_as_of_date,cls:x.quota_measure==='批复上限'?'':'accent'})))+'<div class="cell-sub" style="margin-top:10px">截至 2025-05-31，外汇局上海市分局；累计授予与净汇出均包含于 100 亿美元批复上限，绝不叠加。</div>':emptyBlock('暂无披露','',false)}</div></div>
+   </div>
+   <div class="card table-card" style="margin-top:16px"><div class="card-head"><div><div class="card-title">仅展示 · 不进合计（A 级子口径）</div><div class="card-sub">与批复上限重叠的历史首批、累计授予与累计净汇出；待核验条目不进入公开产物</div></div><span class="badge badge-neutral">${k.onlyDisplay.length} 条</span></div>
+     ${tableWrap([{label:'地区',key:'city_name'},{label:'口径',key:'quota_type'},{label:'额度属性',key:'quota_measure'},{label:'数值（USD 亿）',num:true},{label:'不进合计原因'},{label:'基准日',key:'quota_as_of_date'},{label:'来源'}],
+       k.onlyDisplay.map(x=>`<tr><td class="cell-strong">${esc(x.city_name)}<span class="cell-sub">${esc(x.coverage_scope)}</span></td><td>${esc(x.quota_type)}</td><td>${badge(x.quota_measure,'badge-neutral')}</td><td class="num">${num(x.quota_usd_100m,2)}</td><td class="cell-clamp" title="${esc(x.exclude_reason)}">${esc(x.exclude_reason)}</td><td class="num">${esc(x.quota_as_of_date)}</td><td>${sourceLink(x.source_id)}</td></tr>`), {emptyTitle:'暂无仅展示条目',sortable:false})}
+   </div>
+   <div class="grid-12" style="margin-top:16px">
+     <div class="card span-6"><div class="card-head"><div><div class="card-title">落地案例城市 Top 8</div><div class="card-sub">仅已核验 · 点击城市可联动筛选</div></div><span class="badge badge-primary">横向条形图</span></div>
+       <div class="card-body">${cityBars.length?barChart(cityBars):emptyBlock('暂无城市案例','可放宽筛选条件',false)}</div></div>
+     <div class="card span-6"><div class="card-head"><div><div class="card-title">试点类型分布</div><div class="card-sub">当前筛选下的案例结构</div></div><span class="badge badge-accent">结构对比</span></div>
+       <div class="card-body">${barChart(typeBars, {legend:'<div class="legend"><span class="legend-item"><span class="legend-swatch" style="background:var(--color-primary)"></span>QFLP 入境</span><span class="legend-item"><span class="legend-swatch" style="background:var(--color-accent)"></span>QDLP 出境</span><span class="legend-item"><span class="legend-swatch" style="background:var(--color-up)"></span>QDII 机构</span></div>'})}</div></div>
+   </div>
+   <div class="card table-card"><div class="card-head"><div><div class="card-title">最新落地案例</div><div class="card-sub">按披露日期降序 · 点击任意行下钻 LP / GP / 被投企业与来源</div></div><button class="btn btn-ghost btn-sm" data-nav="cases">查看全部 →</button></div>
+     ${tableWrap([
+       {label:'披露日期',key:'announced_date'},{label:'城市',key:'city_name'},{label:'类型',key:'pilot_type'},{label:'基金 / 项目',key:'fund_name'},
+       {label:'规模（¥亿 / USD亿）',key:'fund_size_cny_100m',num:true},{label:'阶段',key:'stage'},{label:'核验',key:'verification_status'},{label:'来源'}
+     ], topCases.map(x=>`<tr class="clickable" data-case="${esc(x.case_id)}">
+       <td class="num">${esc(x.announced_date)}</td><td>${esc(x.city_name)}</td><td>${typeBadge(x.pilot_type)}</td>
+       <td class="cell-strong cell-clamp" title="${esc(x.fund_name)}">${esc(x.fund_name)}<span class="cell-sub">${esc(x.case_name)}</span></td>
+       <td class="num">${x.fund_size_cny_100m!==''?('<strong>'+fmtMoney(x.fund_size_cny_100m,'CNY').replace('¥ ','¥ ')+'</strong><span class="cell-sub">'+(x.fund_size_original_currency==='USD'?'原值 USD '+num(x.fund_size_original_value)+' 亿':x.fund_size_original_currency==='CNY'?'原值 ¥ '+num(x.fund_size_original_value)+' 亿':'')+'</span>'):'未披露'}</td>
+       <td>${badge(x.stage,'badge-neutral')}</td><td>${vBadge(x.verification_status)}</td><td>${sourceLink(x.source_id)}</td></tr>`), {emptyTitle:'暂无符合条件的最新案例'})}
+   </div>
+   <div class="footnote">数据截至 ${esc(DATA.meta.as_of)} · 汇率基准 ${esc(DATA.meta.fx_date)}（中国外汇交易中心中间价） · ${esc(DATA.meta.disclaimer)}</div>`;
+}
+
+function renderBrief(){
+  const k=calcKPIs();
+  const verifiedP=k.p.filter(x=>x.verification_status==='已核验');
+  const pendingP=k.p.filter(x=>x.verification_status!=='已核验');
+  const verifiedC=k.c.filter(x=>x.verification_status==='已核验');
+  const pendingC=k.c.filter(x=>x.verification_status!=='已核验');
+  return `<div class="page-head"><div><h1 class="page-title">${VIEW_META.brief[0]}</h1><div class="page-sub">${VIEW_META.brief[1]}</div></div>
+    <div class="page-head-actions"><button class="btn btn-secondary btn-sm" data-act="export-brief"><svg class="icon"><use href="#i-download"/></svg>导出日报 Markdown</button></div></div>
+   <div class="brief card card-body">
+    <h3>全国 QFLP / QDLP / QDII 试点情报日报｜${esc(DATA.meta.as_of)}</h3>
+    <p class="quote">数据截止 ${esc(DATA.meta.generated_at)}（首次基线建库，批次 ${esc(DATA.meta.batch_id)}）｜核验图例：已核验 = 官方一手或多源交叉；待核验 = 单源或口径待确认｜汇率 1 USD = ${DATA.meta.fx_rate} CNY（${DATA.meta.fx_date}）</p>
+    <h3>今日速览</h3>
+    <ul><li>收录现行有效政策 <strong>${k.p.filter(x=>x.policy_status==='现行有效').length}</strong> 条，覆盖 <strong>${k.cityCount}</strong> 个试点城市；地区批复总额度 <strong>¥ ${num(k.aggQuotaCny,2)} 亿元</strong>（≈ USD ${num(k.aggQuotaUsd,0)} 亿，按唯一额度键去重；${k.qBars.map(x=>esc(x.label)+' '+num(x.value,0)+'亿美元').join('、')||'无'}；其中纯 QDLP ${num(k.qdlpUsd,0)} 亿、深圳 QDIE ${num(k.qdieUsd,0)} 亿美元；QDII 不并入）。</li>
+    <li>落地案例 <strong>${k.c.length}</strong> 起（已核验 ${verifiedC.length} 起，待核验 ${pendingC.length} 起）；已披露规模合计 <strong>¥ ${num(k.disclosedSum,2)} 亿元</strong>（${k.c.length-k.disclosed.length} 起未披露规模，未计入）。</li>
+    <li>主体明细 <strong>${k.e.length}</strong> 条：活跃 GP 管理人 ${k.gpCount} 家、LP/基石 LP ${k.lpCount} 家、被投企业 ${k.invCount} 家。核验覆盖率 <strong>${num(k.coverage,1)}%</strong>，待核验 ${k.pending} 条。</li></ul>
+    <h3>一、政策与规则变更</h3>
+    <ul>${verifiedP.filter(x=>x.issue_date>='2026-04-01').slice(0,8).map(x=>`<li><strong>${esc(x.city_name)} · ${typeBadge(x.pilot_type)}</strong> ${esc(x.policy_title)}${x.policy_doc_no?'（'+esc(x.policy_doc_no)+'）':''}，${esc(x.issue_date)} 发布，${esc(x.policy_status)}；${esc(x.quota_scope_note.slice(0,120))}${x.quota_scope_note.length>120?'…':''} ${sourceLink(x.source_id)}</li>`).join('')}</ul>
+    ${pendingP.length?`<p class="quote">待核观察（仅供内部参考，不进入对外分发）：${pendingP.map(x=>esc(x.policy_title)+'（'+vBadge(x.verification_status)+'）').join('；')}</p>`:''}
+    <h3>二、额度变动</h3>
+    <ul>${DATA.changes.map(x=>`<li><strong>${esc(x.announcement_date)} · ${esc(x.pilot_type)}</strong> ${esc(x.change_type)}：${x.delta_usd_100m?fmtDelta(x.delta_usd_100m)+' 亿美元 / '+fmtDelta(x.delta_cny_100m)+' 亿元':esc(x.change_reason.slice(0,60))}。${esc(x.change_reason)} ${sourceLink(x.source_id)}</li>`).join('')}</ul>
+    <h3>三、新增落地案例与主体明细</h3>
+    <ul>${verifiedC.slice(0,8).map(x=>`<li><strong>${esc(x.announced_date)} · ${esc(x.city_name)}</strong> ${esc(x.case_name)}｜${fmtMoney(x.fund_size_cny_100m,x.fund_size_original_currency)}｜${esc(x.stage)} ${sourceLink(x.source_id)}<div class="quote">主体：${esc(DATA.entities.filter(e=>e.case_id===x.case_id).map(e=>e.entity_name+'('+e.role+')').join('、')||'公开披露未列明')}</div></li>`).join('')}</ul>
+    ${pendingC.length?`<h3>四、待核观察</h3><ul>${pendingC.map(x=>`<li>${esc(x.case_name)}（${esc(x.city_name)}，${vBadge(x.verification_status)}）${sourceLink(x.source_id)}</li>`).join('')}</ul>`:''}
+    <h3>五、异常与来源说明</h3>
+    <p>共登记 ${DATA.sources.length} 个公开来源，其中 A-官方原文 ${DATA.sources.filter(s=>s.credibility_level.startsWith('A')).length} 个、B-权威转载 ${DATA.sources.filter(s=>s.credibility_level.startsWith('B')).length} 个、C-一般媒体 ${DATA.sources.filter(s=>s.credibility_level.startsWith('C')).length} 个。首次基线由公开渠道人工核验建库；自次日起每日北京时间 02:57 由 GitHub Actions 全云端自动采集、去重核验并生成当日快照与日报。</p>
+    <p class="quote">免责声明：${esc(DATA.meta.disclaimer)}</p>
+   </div>`;
+}
+
+function renderPolicy(){
+  const k=calcKPIs();
+  const rows = sortRows(k.p);
+  return `<div class="page-head"><div><h1 class="page-title">${VIEW_META.policy[0]}</h1><div class="page-sub">${VIEW_META.policy[1]}</div></div>
+    <div class="page-head-actions"><button class="btn btn-secondary btn-sm" data-act="export"><svg class="icon"><use href="#i-download"/></svg>导出 CSV</button></div></div>
+   <div class="kpi-grid">
+    ${kpiCard('有效政策文件', k.p.filter(x=>x.policy_status==='现行有效').length, '条', '<span class="delta-up">▲ 现行有效</span>', 'T01', 'M-002')}
+    ${kpiCard('地区批复总额度', num(k.aggQuotaCny,1), '亿元', '<span class="delta-flat">仅批复上限口径</span>', '≈ USD '+num(k.aggQuotaUsd,0)+' 亿 · '+k.aggRegions+' 地区', 'M-003')}
+    ${kpiCard('纯 QDLP 总额度', num(k.qdlpUsd,0), '亿美元', '<span class="delta-flat">不含深圳 QDIE</span>', '≈ ¥ '+num(k.qdlpUsd*(DATA.meta.fx_rate||6.7002),1)+' 亿', 'M-018')}
+    ${kpiCard('仅展示不合计', k.onlyDisplay.length, '条', `<span class="delta-flat">待核验汇总 ${k.pending} 条</span>`, 'A 级子口径 / 人工复核队列', 'M-019')}
+   </div>${filterBar()}
+   <div class="card table-card" style="margin-bottom:16px"><div class="card-head"><div><div class="card-title">地区批复总额度主表（T10 · 一批复一行）</div><div class="card-sub">按 quota_scope_key 唯一去重；省域额度与下辖市/片区不重复计入；余额管理制为布尔属性而非独立额度</div></div><span class="badge badge-primary">合计 USD ${num(k.aggQuotaUsd,0)} 亿</span></div>
+     ${tableWrap([{label:'代表地区',key:'city_name'},{label:'统计层级',key:'region_level'},{label:'类型',key:'pilot_type'},{label:'额度口径',key:'quota_type'},{label:'额度属性',key:'quota_measure'},{label:'批复额度（USD 亿）',num:true},{label:'折合 ¥亿',num:true},{label:'余额管理',key:'balance_management'},{label:'可合计',key:'include_in_sum'},{label:'基准日',key:'quota_as_of_date'},{label:'覆盖范围 / 来源'}],
+       (DATA.quota_master||[]).slice().sort((a,b)=>(+b.include_in_sum||0)-(+a.include_in_sum||0)||(+b.quota_usd_100m||0)-(+a.quota_usd_100m||0)).map(x=>`<tr>
+         <td class="cell-strong">${esc(x.city_name)}</td><td>${badge(x.region_level,'badge-neutral')}</td><td>${typeBadge(x.pilot_type)}</td><td>${esc(x.quota_type)}</td>
+         <td>${badge(x.quota_measure,x.quota_measure==='批复上限'?'badge-up':'badge-neutral')}</td>
+         <td class="num">${num(x.quota_usd_100m,2)}</td><td class="num">${num(x.quota_cny_100m,2)}</td>
+         <td>${x.balance_management==1?badge('是','badge-primary'):badge('否','badge-neutral')}</td>
+         <td>${x.include_in_sum==1?badge('是','badge-primary'):badge('否','badge-neutral')}</td>
+         <td class="num">${esc(x.quota_as_of_date)}</td>
+         <td class="cell-clamp" title="${esc(x.coverage_scope+' · '+x.exclude_reason+' · '+x.note)}">${esc(x.coverage_scope)}${x.exclude_reason?'<span class="cell-sub">'+esc(x.exclude_reason)+'</span>':''} ${sourceLink(x.source_id)}</td></tr>`), {sortable:false})}
+   </div>
+   <div class="card table-card"><div class="card-head"><div><div class="card-title">城市试点政策与额度（T01）</div><div class="card-sub">额度口径严格区分批复上限、单只上限、实缴规模与财政奖励；未披露留空不填 0；「可合计」由脚本按决定论派生</div></div></div>
+    ${tableWrap([
+      {label:'城市',key:'city_name'},{label:'类型',key:'pilot_type'},{label:'政策文件 / 文号',key:'policy_title'},
+      {label:'发布机构',key:'issuing_authority'},{label:'发布日期',key:'issue_date'},
+      {label:'额度原值',key:'quota_original_value',num:true},{label:'折合 ¥亿',key:'quota_cny_100m',num:true},
+      {label:'额度口径',key:'quota_type'},{label:'额度属性',key:'quota_measure'},{label:'去重键',key:'quota_scope_key'},
+      {label:'统计层级',key:'region_level'},{label:'可合计',key:'is_aggregatable'},{label:'核验',key:'verification_status'},{label:'来源'}
+    ], rows.map(x=>`<tr>
+      <td class="cell-strong">${esc(x.city_name)}<span class="cell-sub">${esc(x.region)} · ${esc(x.city_code)}</span></td>
+      <td>${typeBadge(x.pilot_type)}</td>
+      <td class="cell-clamp" title="${esc(x.quota_scope_note)}"><span class="cell-strong">${esc(x.policy_title)}</span><span class="cell-sub">${esc(x.policy_doc_no||'无文号')} · ${esc(x.policy_status)}</span></td>
+      <td class="cell-clamp">${esc(x.issuing_authority)}</td>
+      <td class="num">${esc(x.issue_date)}</td>
+      <td class="num">${x.quota_original_value!==''?(esc(x.quota_original_currency==='USD'?'USD ':'¥ ')+num(x.quota_original_value,2)+' 亿'):'<span style="color:var(--text-placeholder)">未披露</span>'}</td>
+      <td class="num">${x.quota_cny_100m!==''?num(x.quota_cny_100m,2):''}</td>
+      <td>${badge(x.quota_type,x.quota_measure==='批复上限'?'badge-up':'badge-neutral')}</td>
+      <td>${badge(x.quota_measure||'未披露',x.quota_measure==='批复上限'?'badge-up':'badge-neutral')}</td>
+      <td class="cell-clamp"><span class="cell-sub">${esc(x.quota_scope_key||'—')}</span></td>
+      <td>${badge(x.region_level||'—','badge-neutral')}</td>
+      <td>${x.is_aggregatable==1||x.is_aggregatable==='1'?badge('是','badge-primary'):badge('否','badge-neutral')}</td>
+      <td>${vBadge(x.verification_status)}</td>
+      <td>${sourceLink(x.source_id)}</td></tr>`))}
+   </div>
+   <div class="card table-card" style="margin-top:16px"><div class="card-head"><div><div class="card-title">政策额度变更流水（T08）</div><div class="card-sub">正变动红 ▲ / 负变动绿 ▼；QDII 为全国机构额度，不并入城市合计</div></div></div>
+    ${tableWrap([{label:'公告日期',key:'announcement_date'},{label:'城市',key:'city_name'},{label:'类型',key:'pilot_type'},{label:'变更类型'},{label:'变动 USD 亿',num:true},{label:'变动 ¥亿',num:true},{label:'说明'},{label:'核验'},{label:'来源'}],
+      DATA.changes.map(x=>`<tr><td class="num">${esc(x.announcement_date)}</td><td>${esc(x.city_code==='全国'?'全国（机构）':(DATA.policies.find(p=>p.city_code===x.city_code)||{}).city_name||x.city_code)}</td>
+      <td>${typeBadge(x.pilot_type)}</td><td>${badge(x.change_type,x.delta_usd_100m>0?'badge-up':'badge-neutral')}</td>
+      <td class="num">${fmtDelta(x.delta_usd_100m)}</td><td class="num">${fmtDelta(x.delta_cny_100m)}</td>
+      <td class="cell-clamp" title="${esc(x.change_reason)}">${esc(x.change_reason)}</td><td>${vBadge(x.verification_status)}</td><td>${sourceLink(x.source_id)}</td></tr>`), {sortable:false})}
+   </div>
+   <div class="footnote">数据截至 ${esc(DATA.meta.as_of)} · ${esc(DATA.meta.disclaimer)}</div>`;
+}
+
+function renderCases(){
+  const k=calcKPIs();
+  const rows=sortRows(k.c);
+  return `<div class="page-head"><div><h1 class="page-title">${VIEW_META.cases[0]}</h1><div class="page-sub">${VIEW_META.cases[1]}</div></div>
+    <div class="page-head-actions"><button class="btn btn-secondary btn-sm" data-act="export"><svg class="icon"><use href="#i-download"/></svg>导出 CSV</button></div></div>
+   <div class="kpi-grid">
+    ${kpiCard('累计落地案例', k.c.length, '个', `<span class="delta-up">▲ ${k.c.filter(x=>x.verification_status==='已核验').length} 已核验</span>`, 'T02', 'M-006')}
+    ${kpiCard('已披露规模合计', num(k.disclosedSum,2), '亿元', '<span class="delta-flat">仅已披露部分</span>', `${k.c.length-k.disclosed.length} 起未披露`, 'M-007')}
+    ${kpiCard('重点案例', k.c.filter(x=>x.is_key_case==1||x.is_key_case==='1').length, '个', '<span class="delta-flat">主体图谱默认范围</span>', '人工/规则标注', '')}
+    ${kpiCard('待核验案例', k.c.filter(x=>x.verification_status!=='已核验').length, '个', '<span class="delta-flat">不外部分发</span>', '单源报道', 'M-015')}
+   </div>${filterBar()}
+   <div class="card table-card"><div class="card-head"><div><div class="card-title">落地案例明细（T02）</div><div class="card-sub">点击任意行打开 480px 侧滑详情抽屉，查看 GP / LP / 被投企业明细与来源证据</div></div></div>
+    ${tableWrap([
+      {label:'披露日期',key:'announced_date'},{label:'城市',key:'city_name'},{label:'类型',key:'pilot_type'},
+      {label:'基金 / 项目',key:'fund_name'},{label:'规模（¥亿）',key:'fund_size_cny_100m',num:true},
+      {label:'阶段',key:'stage'},{label:'行业',key:'industry_focus'},{label:'主体数'},{label:'核验',key:'verification_status'},{label:'来源'}
+    ], rows.map(x=>{
+      const ents=DATA.entities.filter(e=>e.case_id===x.case_id);
+      return `<tr class="clickable" data-case="${esc(x.case_id)}">
+      <td class="num">${esc(x.announced_date)}</td><td>${esc(x.city_name)}<span class="cell-sub">${esc(x.district)}</span></td>
+      <td>${typeBadge(x.pilot_type)}</td><td class="cell-strong cell-clamp" title="${esc(x.case_name)}">${esc(x.fund_name)}<span class="cell-sub">${esc(x.case_name)}</span></td>
+      <td class="num">${x.fund_size_cny_100m!==''?fmtMoney(x.fund_size_cny_100m,'CNY').replace('¥ ','¥ ')+'<span class="cell-sub">'+fmtMoney(x.fund_size_usd_100m,'USD').replace('USD ','≈ USD ')+'</span>':'<span style="color:var(--text-placeholder)">未披露</span>'}</td>
+      <td>${badge(x.stage,'badge-neutral')}</td><td>${esc(x.industry_focus||'—')}</td>
+      <td class="num">${ents.length?ents.length:'<span style="color:var(--text-placeholder)">0</span>'}</td>
+      <td>${vBadge(x.verification_status)}</td><td>${sourceLink(x.source_id)}</td></tr>`;
+    }))}
+   </div><div class="footnote">未披露金额一律留空，严禁填 0；「超 X 亿」按 X 下限录入并在案例摘要中说明原表述。 ${esc(DATA.meta.disclaimer)}</div>`;
+}
+
+function renderEntities(){
+  const k=calcKPIs();
+  const roles=['ALL','GP管理人','LP','基石LP','被投企业','托管人','QDII机构'];
+  let rows=filtered(DATA.entities);
+  if(state.role!=='ALL') rows=rows.filter(x=>x.role===state.role);
+  rows=sortRows(rows);
+  return `<div class="page-head"><div><h1 class="page-title">${VIEW_META.entities[0]}</h1><div class="page-sub">${VIEW_META.entities[1]}</div></div>
+    <div class="page-head-actions"><button class="btn btn-secondary btn-sm" data-act="export"><svg class="icon"><use href="#i-download"/></svg>导出 CSV</button></div></div>
+   <div class="kpi-grid">
+    ${kpiCard('活跃 GP 管理人', k.gpCount, '家', '<span class="delta-up">▲ 公开披露</span>', '近90天口径', 'M-008')}
+    ${kpiCard('LP / 基石 LP', k.lpCount, '家', '<span class="delta-flat">按名称去重</span>', '机构与产业方', 'M-009')}
+    ${kpiCard('被投企业 / 标的', k.invCount, '家', '<span class="delta-flat">仅明确披露</span>', '未披露不入表', 'M-012')}
+    ${kpiCard('主体明细', DATA.entities.length, '条', `<span class="delta-flat">${k.e.filter(x=>x.verification_status!=='已核验').length} 条待核</span>`, 'T03', '')}
+   </div>${filterBar()}
+   <div class="filter-tags" style="margin-bottom:12px">${roles.map(r=>`<button class="chip" data-role="${r}" aria-pressed="${state.role===r}">${r==='ALL'?'全部角色':r} <span style="opacity:.6;font-size:10px">${r==='ALL'?DATA.entities.length:DATA.entities.filter(x=>x.role===r).length}</span></button>`).join('')}</div>
+   <div class="card table-card"><div class="card-head"><div><div class="card-title">主体明细（T03）</div><div class="card-sub">仅录入案例公开原文明确出现的机构与角色；投资金额口径区分认缴 / 实缴 / 投资金额</div></div></div>
+    ${tableWrap([
+      {label:'主体名称',key:'entity_name'},{label:'角色',key:'role'},{label:'主体类型',key:'entity_type'},
+      {label:'注册地 / 国家地区',key:'country_region'},{label:'行业'},{label:'金额（¥亿）',key:'commitment_cny_100m',num:true},
+      {label:'金额口径',key:'commit_basis'},{label:'关联案例'},{label:'核验',key:'verification_status'},{label:'来源'}
+    ], rows.map(x=>{const c=DATA.cases.find(c=>c.case_id===x.case_id);
+      return `<tr class="clickable" data-case="${esc(x.case_id)}">
+      <td class="cell-strong cell-clamp">${esc(x.entity_name)}<span class="cell-sub">${esc(x.note||'')}</span></td>
+      <td>${badge(x.role, x.role.startsWith('LP')?'badge-primary':x.role.startsWith('GP')?'badge-accent':x.role==='被投企业'?'badge-up':'badge-neutral')}</td>
+      <td>${esc(x.entity_type)}</td><td>${esc(x.country_region)}${x.registered_city?' · '+esc(x.registered_city):''}</td>
+      <td>${esc(x.industry_level1||'—')}</td>
+      <td class="num">${x.commitment_cny_100m!==''?fmtMoney(x.commitment_cny_100m,'CNY').replace('¥ ','¥ '):'<span style="color:var(--text-placeholder)">未披露</span>'}</td>
+      <td>${esc(x.commit_basis||'—')}</td>
+      <td class="cell-clamp" title="${esc(c?c.case_name:'')}">${esc(c?c.fund_name:x.case_id)}</td>
+      <td>${vBadge(x.verification_status)}</td><td>${sourceLink(x.source_id)}</td></tr>`;
+    }))}
+   </div>
+   <div class="footnote">主体明细与案例为多对多关系（T03.case_id → T02.case_id）；同一主体在不同案例中可承担不同角色。</div>`;
+}
+
+function renderAnalysis(){
+  const k=calcKPIs();
+  const indMap={};
+  DATA.entities.filter(x=>x.role==='被投企业'&&x.industry_level1).forEach(x=>indMap[x.industry_level1]=(indMap[x.industry_level1]||0)+1);
+  const indBars=Object.entries(indMap).sort((a,b)=>b[1]-a[1]).map(([label,value])=>({label,value,display:value+' 家'}));
+  const cityTypes={};
+  k.c.forEach(x=>{const key=x.city_name+'|'+x.pilot_type; cityTypes[key]=(cityTypes[key]||0)+1;});
+  const activeCities=[...new Set(k.c.map(x=>x.city_name))].slice(0,8);
+  return `<div class="page-head"><div><h1 class="page-title">${VIEW_META.analysis[0]}</h1><div class="page-sub">${VIEW_META.analysis[1]}</div></div></div>
+   <div class="kpi-grid">
+    ${kpiCard('覆盖城市', new Set(k.c.map(x=>x.city_name)).size, '个', '<span class="delta-up">▲ 当前筛选</span>', '案例落地城市', '')}
+    ${kpiCard('被投企业 / 标的', k.invCount, '家', '<span class="delta-flat">明确披露</span>', 'T03 主体图谱', 'M-012')}
+    ${kpiCard('GP / LP 机构', k.gpCount+k.lpCount, '家', '<span class="delta-flat">角色去重</span>', '公开披露', 'M-008')}
+    ${kpiCard('外资 LP 占比', num((()=>{const lps=DATA.entities.filter(x=>x.role.startsWith('LP'));return lps.length?lps.filter(x=>x.is_foreign==1||x.is_foreign==='1').length/lps.length*100:0})(),1), '%', '<span class="delta-flat">按主体数</span>', '近12个月口径', 'M-010')}
+   </div>${filterBar()}
+   <div class="grid-12">
+    <div class="card span-6"><div class="card-head"><div><div class="card-title">被投企业行业分布</div><div class="card-sub">T03 role=被投企业 · 横向条形图（行业≥9类时优于饼图）</div></div></div>
+      <div class="card-body">${indBars.length?barChart(indBars):emptyBlock('暂无可用于行业统计的被投企业记录','多数案例公开披露未列明最终被投企业名称，本工作台不做推断补全。',false)}</div></div>
+    <div class="card span-6"><div class="card-head"><div><div class="card-title">城市 × 试点类型案例矩阵</div><div class="card-sub">同时比较城市规模与三类试点结构（M-013 活跃度基础）</div></div></div>
+      <div class="card-body"><div class="matrix"><div class="matrix-row" style="font-weight:600;color:var(--text-tertiary);padding-bottom:4px"><span>城市</span><span style="text-align:center">QFLP</span><span style="text-align:center">QDLP</span><span style="text-align:center">QDII</span></div>
+      ${activeCities.map(city=>`<div class="matrix-row"><span class="bar-label">${esc(city)}</span>${['QFLP','QDLP','QDII'].map(t=>{const v=cityTypes[city+'|'+t]||0;return `<div class="matrix-cell ${v>=4?'hot':v>=2?'mid':v===1?'low':''}">${v||'—'}</div>`}).join('')}</div>`).join('')}</div></div></div>
+   </div>
+   <div class="footnote">行业分布仅基于公开明确披露的被投企业；未披露标的的案例不进入行业统计，避免以推断污染口径。</div>`;
+}
+
+function renderQuality(){
+  const k=calcKPIs();
+  const log=DATA.logs[0];
+  const cred={A:0,B:0,C:0,D:0}; DATA.sources.forEach(s=>{const c=s.credibility_level[0]; if(cred[c]!=null) cred[c]++});
+  const pendingPolicies=DATA.policies.filter(x=>x.verification_status!=='已核验');
+  const pendingCases=DATA.cases.filter(x=>x.verification_status!=='已核验');
+  return `<div class="page-head"><div><h1 class="page-title">${VIEW_META.quality[0]}</h1><div class="page-sub">${VIEW_META.quality[1]}</div></div></div>
+   <div class="notice warn"><strong>定时状态：</strong>每日 03:00 自动更新任务已创建（FREQ=DAILY;BYHOUR=3;BYMINUTE=0）。当前展示的是 ${esc(DATA.meta.as_of)} 首次基线（手动建库，批次 ${esc(DATA.meta.batch_id)}）；明日起由定时任务自动采集并生成当日快照。</div>
+   <div class="kpi-grid">
+    ${kpiCard('核验覆盖率', num(k.coverage,1), '%', `<span class="delta-flat">${k.pending} 条待核</span>`, 'T01+T02+T03', 'M-014')}
+    ${kpiCard('来源总数', DATA.sources.length, '个', `<span class="delta-up">▲ ${cred.A} 个 A 级</span>`, 'T07', '')}
+    ${kpiCard('待核验条目', k.pending, '条', '<span class="delta-flat">禁止对外分发</span>', '人工复核队列', 'M-015')}
+    ${kpiCard('定时任务', '03:00', '每日', '<span class="delta-down">● 已设定</span>', '自动化任务', 'M-017')}
+   </div>
+   <div class="grid-12">
+    <div class="card span-6"><div class="card-head"><div><div class="card-title">来源可信度分布</div><div class="card-sub">A 官方原文 > B 权威转载 > C 一般媒体 > D 待评估</div></div></div>
+     <div class="card-body">${barChart([{label:'A 官方原文',value:cred.A,display:cred.A+' 个'},{label:'B 权威转载',value:cred.B,display:cred.B+' 个',cls:'accent'},{label:'C 一般媒体',value:cred.C,display:cred.C+' 个',cls:'up'}])}</div></div>
+    <div class="card span-6"><div class="card-head"><div><div class="card-title">批次执行日志（T04）</div><div class="card-sub">最近一次基线批次</div></div></div>
+     <div class="card-body"><dl class="kv">
+       <dt>批次 ID</dt><dd class="num">${esc(log.batch_id)}</dd>
+       <dt>计划 / 实际</dt><dd>${esc(log.scheduled_at)}（计划 03:00） / ${esc(log.start_at)}（首次基线手动执行）</dd>
+       <dt>执行状态</dt><dd>${badge(log.run_status,'badge-down')} ${badge('alert: '+log.alert_level,'badge-neutral')}</dd>
+       <dt>扫描与入库</dt><dd>政策 ${log.policies_added} · 案例 ${log.cases_added} · 主体 ${log.entities_added} · 来源 ${log.source_success_count}</dd>
+       <dt>待核 / 变更</dt><dd>待核验 ${log.records_flagged_pending} 条 · 变更流水 ${log.quota_change_count} 条</dd>
+       <dt>汇率基准</dt><dd>1 USD = ${log.fx_rate_usd_cny} CNY（${log.fx_rate_date}，中国外汇交易中心）</dd>
+       <dt>说明</dt><dd>${esc(log.error_summary)}</dd>
+     </dl></div></div>
+   </div>
+   <div class="card table-card"><div class="card-head"><div><div class="card-title">待核验队列（不进入对外分发）</div><div class="card-sub">仅单源报道或口径待确认，展示供内部研判</div></div></div>
+    ${tableWrap([{label:'类别'},{label:'标题'},{label:'城市'},{label:'来源'},{label:'核验'},{label:'链接'}],
+      pendingPolicies.map(x=>`<tr><td>${badge('政策','badge-primary')}</td><td class="cell-clamp">${esc(x.policy_title)}</td><td>${esc(x.city_name)}</td><td>${esc(byId(x.source_id).publisher||'—')}</td><td>${vBadge(x.verification_status)}</td><td>${sourceLink(x.source_id)}</td></tr>`)
+      .concat(pendingCases.map(x=>`<tr><td>${badge('案例','badge-accent')}</td><td class="cell-clamp">${esc(x.case_name)}</td><td>${esc(x.city_name)}</td><td>${esc(byId(x.source_id).publisher||'—')}</td><td>${vBadge(x.verification_status)}</td><td>${sourceLink(x.source_id)}</td></tr>`)), {sortable:false})}
+   </div>`;
+}
+
+function renderDistribution(){
+  const cfg=loadCfg();
+  const channels=[
+    {id:'cloudserver',name:'云服务器',status:'需配置',cls:'badge-warn',dot:'is-warn',desc:'Webhook / SCP / REST API / 服务器侧拉取；需用户提供地址与凭证，凭证只存环境变量'},
+    {id:'staticsite',name:'静态托管站点',status:'可发布',cls:'badge-primary',dot:'is-ok',desc:'本地 HTML + JSON 产物经「发布为应用」生成在线链接；每日自动覆盖需发布授权，默认人工确认'},
+    {id:'wechat',name:'公众号输出',status:'仅草稿建议',cls:'badge-neutral',dot:'',desc:'可做内容检索、素材整理与排版稿；草稿箱需自建服务端+已认证企业主体授权，禁止无人值守群发'}
+  ];
+  return `<div class="page-head"><div><h1 class="page-title">${VIEW_META.distribution[0]}</h1><div class="page-sub">${VIEW_META.distribution[1]}</div></div>
+    <div class="page-head-actions"><button class="btn btn-primary btn-sm" data-open-dist="staticsite"><svg class="icon"><use href="#i-send"/></svg>配置分发</button></div></div>
+   <div class="channel-grid">${channels.map(c=>`<div class="channel-card ${state.distChannel===c.id?'is-active':''}" data-open-dist="${c.id}">
+     <div class="channel-head"><div class="channel-name"><span class="status-dot ${c.dot}"></span>${esc(c.name)}</div>${badge(c.status,c.cls)}</div>
+     <div class="channel-meta">${esc(c.desc)}<br><strong>上次推送：</strong>尚未执行${cfg[c.id]?.target?('<br><strong>目标：</strong>'+esc(cfg[c.id].target)):''}</div>
+   </div>`).join('')}</div>
+   <div class="notice"><strong>分发闸门（G1–G6）：</strong>仅「已核验」数据允许进入对外分发包；待核验 / 存疑记录自动拦截；静态站点与云服务器须保留版本号与一键回滚；公众号永不自动群发，须「编辑提交 + 发布负责人确认」。</div>
+   <div class="card table-card"><div class="card-head"><div><div class="card-title">分发记录（T05）</div><div class="card-sub">每次推送留痕，含渠道、核验范围、状态与目标地址（脱敏）</div></div></div>
+    ${tableWrap([{label:'分发ID'},{label:'日期'},{label:'渠道'},{label:'内容类型'},{label:'核验范围'},{label:'记录数',num:true},{label:'状态'},{label:'目标地址'},{label:'操作人'}],
+      DATA.distributions.map(x=>`<tr><td class="num">${esc(x.distribution_id)}</td><td class="num">${esc(x.run_date)}</td><td>${esc(x.channel)}</td><td>${esc(x.content_type)}</td><td>${esc(x.verification_status_scope)}</td><td class="num">${esc(x.record_count)}</td><td>${esc(x.publish_status)}</td><td>${esc(x.target_address)}</td><td>${esc(x.operator)}</td></tr>`),
+      {emptyTitle:'暂无分发记录',emptyDesc:'当前为工作台首次基线。可点击上方渠道卡片配置分发参数；真实推送需在【数据源与配置】填入目标地址与凭证，并经人工确认后执行。'})}
+   </div>`;
+}
+
+function renderMetrics(){
+  return `<div class="page-head"><div><h1 class="page-title">${VIEW_META.metrics[0]}</h1><div class="page-sub">${VIEW_META.metrics[1]}</div></div></div>
+   <div class="card table-card"><div class="card-head"><div><div class="card-title">指标字典（T06 · 17 项）</div><div class="card-sub">统一前置 is_demo_data=0；业务指标叠加 verification_status='已核验'；涨跌色仅表达数值方向（涨红跌绿）</div></div></div>
+    ${tableWrap([{label:'编号',key:'metric_id'},{label:'指标名称',key:'metric_name'},{label:'分类',key:'category'},{label:'口径定义',key:'definition'},{label:'计算公式',key:'formula'},{label:'来源表',key:'source_tables'},{label:'单位',key:'display_unit'},{label:'频率',key:'update_frequency'},{label:'图表'}],
+      DATA.metrics.map(x=>`<tr><td class="num">${esc(x.metric_id)}</td><td class="cell-strong">${esc(x.metric_name)}<span class="cell-sub">${esc(x.metric_code)}</span></td><td>${badge(x.category,'badge-neutral')}</td><td class="cell-clamp" style="max-width:260px;white-space:normal" title="${esc(x.definition)}">${esc(x.definition)}</td><td class="cell-clamp num" style="max-width:220px;white-space:normal">${esc(x.formula)}</td><td>${esc(x.source_tables)}</td><td>${esc(x.display_unit)}</td><td>${esc(x.update_frequency)}</td><td>${esc(x.chart_type)}</td></tr>`))}
+   </div>
+   <div class="footnote">汇率基准：${esc(DATA.meta.fx_date)} 中国外汇交易中心 1 USD = ${DATA.meta.fx_rate} CNY（${esc(DATA.meta.fx_source)}）；历史行不因后续汇率波动追溯重算。 ${esc(DATA.meta.disclaimer)}</div>`;
+}
+
+function renderConfig(){
+  const cfg=loadCfg();
+  return `<div class="page-head"><div><h1 class="page-title">${VIEW_META.config[0]}</h1><div class="page-sub">${VIEW_META.config[1]}</div></div></div>
+   <div class="notice warn"><strong>凭证安全：</strong>此面板仅保存非敏感的目标地址与开关到本机浏览器；Token、SSH 私钥、AppSecret 等一律不要填入，须在服务端环境变量或密钥管理中配置。打开顶栏「分发输出」可进入详细配置弹窗。</div>
+   <div class="grid-12">
+    <div class="card span-6"><div class="card-head"><div class="card-title">每日 03:00 定时任务</div></div><div class="card-body">
+     <dl class="kv"><dt>调度规则</dt><dd class="num">FREQ=DAILY;BYHOUR=3;BYMINUTE=0（Asia/Shanghai）</dd>
+     <dt>任务范围</dt><dd>按城市 × 试点类型检索公开政策/额度/案例 → 原文抓取 → 三级去重 → V1–V5 核验分级 → 结构化入库 → 与昨日快照字段级 diff → 生成日报与公众号排版稿 → 闸门分发 → 冻结归档</dd>
+     <dt>禁止项</dt><dd>不采集需登录/付费墙/绕过反爬内容；不推断 LP/GP/被投企业明细；不自动群发公众号；V3/V4 数据不对外分发</dd></dl>
+     <button class="btn btn-primary btn-sm" data-nav="quality">查看最近批次日志 →</button></div></div>
+    <div class="card span-6"><div class="card-head"><div class="card-title">分发渠道配置概览</div></div><div class="card-body">
+     ${[['cloudserver','云服务器'],['staticsite','静态托管站点'],['wechat','公众号输出']].map(([id,name])=>`<div class="toggle-row"><div><strong>${name}</strong><div class="cell-sub">${cfg[id]?.target?esc(cfg[id].target):'尚未配置目标地址'}</div></div><button class="btn btn-secondary btn-sm" data-open-dist="${id}">配置</button></div>`).join('')}
+     <div class="cell-sub" style="margin-top:10px">配置保存在本机 localStorage，不会上传或写入公开产物。</div></div></div>
+   </div>
+   <div class="footnote">${esc(DATA.meta.disclaimer)}</div>`;
+}
+
+function render(){
+  renderNav();
+  const [title,sub]=VIEW_META[state.view]||VIEW_META.dashboard;
+  let body='';
+  switch(state.view){
+    case 'brief': body=renderBrief(); break;
+    case 'policy': body=renderPolicy(); break;
+    case 'cases': body=renderCases(); break;
+    case 'entities': body=renderEntities(); break;
+    case 'analysis': body=renderAnalysis(); break;
+    case 'quality': body=renderQuality(); break;
+    case 'distribution': body=renderDistribution(); break;
+    case 'metrics': body=renderMetrics(); break;
+    case 'config': body=renderConfig(); break;
+    default: body=renderDashboard();
+  }
+  $('#app').innerHTML=body;
+  bindViewEvents();
+}
+function bindViewEvents(){
+  const q=$('#fq'); if(q) q.addEventListener('input', e=>{state.q=e.target.value.trim(); render(); const n=$('#fq'); if(n){n.focus(); n.setSelectionRange(n.value.length,n.value.length);}});
+  const city=$('#fcity'); if(city) city.addEventListener('change', e=>{state.city=e.target.value; render();});
+  const st=$('#fstatus'); if(st) st.addEventListener('change', e=>{state.status=e.target.value; render();});
+}
+
+function openDrawer(caseId){
+  const c=DATA.cases.find(x=>x.case_id===caseId); if(!c) return;
+  state.drawerCase=c; state.drawerTab='overview';
+  $('#drawerTitle').textContent=c.fund_name||c.case_name;
+  $('#drawerSub').textContent=`${c.city_name}${c.district?' · '+c.district:''} · ${c.pilot_type} · 披露 ${c.announced_date}`;
+  renderDrawer();
+  $('#drawerMask').classList.add('is-open'); $('#drawer').classList.add('is-open');
+}
+function closeDrawer(){ $('#drawerMask').classList.remove('is-open'); $('#drawer').classList.remove('is-open'); state.drawerCase=null; }
+function renderDrawer(){
+  const c=state.drawerCase; if(!c) return;
+  const ents=DATA.entities.filter(e=>e.case_id===c.case_id);
+  const tabs=[['overview','概览'],['entities','参与主体 ('+ents.length+')'],['policy','政策依据'],['source','来源与核验']];
+  $('#drawerTabs').innerHTML=tabs.map(([k,l])=>`<button class="drawer-tab" data-dtab="${k}" aria-selected="${state.drawerTab===k}">${l}</button>`).join('');
+  let body='';
+  if(state.drawerTab==='overview'){
+    body=`<dl class="kv">
+      <dt>案例名称</dt><dd>${esc(c.case_name)}</dd>
+      <dt>城市 / 区县</dt><dd>${esc(c.city_name)} ${esc(c.district)}</dd>
+      <dt>试点类型</dt><dd>${typeBadge(c.pilot_type)}</dd>
+      <dt>案例类型 / 阶段</dt><dd>${badge(c.case_type,'badge-primary')} ${badge(c.stage,'badge-neutral')}</dd>
+      <dt>披露 / 落地日</dt><dd>${esc(c.announced_date)} / ${esc(c.landing_date||'未披露')}</dd>
+      <dt>披露规模</dt><dd>${fmtMoney(c.fund_size_original_value,c.fund_size_original_currency)}${c.fund_size_cny_100m!==''?'（≈ ¥ '+num(c.fund_size_cny_100m,2)+' 亿 / USD '+num(c.fund_size_usd_100m,2)+' 亿）':''}</dd>
+      <dt>投向行业</dt><dd>${esc(c.industry_focus||'未披露')}</dd>
+      <dt>核验状态</dt><dd>${vBadge(c.verification_status)} ${badge(byId(c.source_id).credibility_level||'','badge-neutral')}</dd>
+      <dt>案例摘要</dt><dd>${esc(c.summary)}</dd></dl>
+      <div class="notice"><strong>口径说明：</strong>主体明细仅来自公开原文明确披露；未提及的 LP / GP / 被投企业不做推断补全。</div>`;
+  } else if(state.drawerTab==='entities'){
+    if(!ents.length) body=emptyBlock('公开披露未列明主体明细','本案例来源未明确披露 GP、LP 或被投企业名称，工作台不做推断。',false);
+    else {
+      const groups=[['GP管理人',['GP管理人','GP']],['LP（出资人）',['LP','基石LP']],['被投企业 / 标的',['被投企业']],['服务与机构',['托管人','服务机构','QDII机构']]];
+      body=groups.map(([title,rs])=>{const list=ents.filter(e=>rs.includes(e.role)); if(!list.length) return '';
+        return `<div class="entity-group"><div class="entity-group-title">${title} · ${list.length}</div>${list.map(e=>`<div class="entity-row">
+          <div style="min-width:0"><div class="cell-strong">${esc(e.entity_name)}</div><div class="cell-sub">${esc(e.role)} · ${esc(e.entity_type||'')} · ${esc(e.country_region||'')}${e.commit_basis?' · '+esc(e.commit_basis):''}</div></div>
+          <div style="text-align:right;flex:none"><div class="num cell-strong">${e.commitment_original_value!==''?fmtMoney(e.commitment_original_value,e.commitment_currency):'未披露'}</div><div style="margin-top:4px">${vBadge(e.verification_status)}</div></div>
+        </div>`).join('')}</div>`;}).join('');
+    }
+  } else if(state.drawerTab==='policy'){
+    const p=DATA.policies.find(x=>x.record_id===c.policy_ref_id);
+    body=p?`<dl class="kv"><dt>政策文件</dt><dd>${esc(p.policy_title)}</dd><dt>文号</dt><dd>${esc(p.policy_doc_no||'无')}</dd>
+      <dt>发布机构</dt><dd>${esc(p.issuing_authority)}</dd><dt>发布日期</dt><dd>${esc(p.issue_date)}</dd>
+      <dt>额度口径说明</dt><dd>${esc(p.quota_scope_note)}</dd><dt>来源</dt><dd>${sourceLink(p.source_id)}</dd></dl>`
+      :emptyBlock('未关联明确政策文件','案例来源未指明具体试点政策依据，不做强行关联。',false);
+  } else {
+    const s=byId(c.source_id);
+    body=`<dl class="kv"><dt>来源标题</dt><dd>${esc(s.source_name)}</dd><dt>发布主体</dt><dd>${esc(s.publisher)}</dd>
+      <dt>发布日期</dt><dd>${esc(s.publish_date)}</dd><dt>可信度等级</dt><dd>${badge(s.credibility_level||'','badge-primary')}</dd>
+      <dt>核验方式</dt><dd>${esc(s.verification_method)}</dd><dt>条目核验状态</dt><dd>${vBadge(c.verification_status)}</dd>
+      <dt>原文链接</dt><dd><a href="${esc(s.source_url)}" target="_blank" rel="noopener">${esc(s.source_url)} ↗</a></dd></dl>
+      <div class="notice">每条对外分发内容必须可点回原文链接；V3 待核验条目不得进入静态站、云服务器对外 API 与公众号稿件。</div>`;
+  }
+  $('#drawerBody').innerHTML=body;
+}
+
+function openModal(channel){
+  state.distChannel=channel||'cloudserver';
+  const cfg=loadCfg()[state.distChannel]||{};
+  const meta={
+    cloudserver:['云服务器推送配置','Webhook / SCP / REST API / 服务器侧拉取（凭证请存服务端环境变量）'],
+    staticsite:['静态托管站点配置','发布为应用 · 同一 directory 覆盖同一应用保持链接稳定'],
+    wechat:['公众号输出托管配置','仅排版稿与草稿箱建议；禁止无人值守群发']
+  }[state.distChannel];
+  $('#modalTitle').textContent=meta[0];
+  $('#modalBody').innerHTML=`<div class="notice warn">${esc(meta[1])}</div>
+   <div class="form-field"><label class="form-label">目标地址（脱敏 URL / 目录 / 公众号名称）</label><input class="form-input" id="cfgTarget" placeholder="如 https://api.example.com/qflp/sync 或 ./qflp-intel/site" value="${esc(cfg.target||'')}"></div>
+   <div class="form-field"><label class="form-label">凭证别名（仅填环境变量名，勿填密钥明文）</label><input class="form-input" id="cfgSecret" placeholder="如 QFLP_WEBHOOK_TOKEN" value="${esc(cfg.secretAlias||'')}"></div>
+   <div class="form-field"><label class="form-label">分发方式</label><select class="form-select" id="cfgMode">
+     ${(state.distChannel==='cloudserver'?['Webhook + HMAC 验签','SCP/SFTP 原子切流','REST API','服务器侧主动拉取']:state.distChannel==='staticsite'?['发布为应用（人工确认）','自有静态托管 CI 拉取']:['仅生成排版稿（人工进后台）','自建服务端写入草稿箱']).map(o=>`<option ${cfg.mode===o?'selected':''}>${o}</option>`).join('')}</select></div>
+   <div class="toggle-row"><div><strong>仅分发「已核验」数据</strong><div class="cell-sub">生产环境强制开启；待核验/存疑条目自动拦截</div></div><input type="checkbox" ${cfg.verifiedOnly!==false?'checked':''} id="cfgVerified" disabled></div>
+   <div class="toggle-row"><div><strong>启用该渠道</strong><div class="cell-sub">保存开关，不代表已真实推送</div></div><input type="checkbox" ${cfg.enabled?'checked':''} id="cfgEnabled"></div>`;
+  $('#modalBackdrop').classList.add('is-open');
+}
+function closeModal(){ $('#modalBackdrop').classList.remove('is-open'); }
+function saveModal(){
+  const all=loadCfg();
+  all[state.distChannel]={
+    target:$('#cfgTarget').value.trim(), secretAlias:$('#cfgSecret').value.trim(),
+    mode:$('#cfgMode').value, verifiedOnly:true, enabled:$('#cfgEnabled').checked
+  };
+  saveCfg(all); closeModal(); toast('分发配置已保存到本机浏览器（未执行真实推送）','success'); render();
+}
+
+function renderCmd(){
+  const q=$('#cmdInput').value.trim().toLowerCase();
+  const items=[];
+  if(!q){ NAV.filter(n=>n.id).forEach(n=>items.push({type:'功能',label:n.label,sub:'切换视图',nav:n.id})); }
+  else {
+    DATA.cases.forEach(x=>{if((x.case_name+x.fund_name+x.city_name+x.pilot_type).toLowerCase().includes(q)) items.push({type:'案例',label:x.fund_name||x.case_name,sub:x.city_name+' · '+x.pilot_type,caseId:x.case_id})});
+    DATA.policies.forEach(x=>{if((x.policy_title+x.policy_doc_no+x.city_name).toLowerCase().includes(q)) items.push({type:'政策',label:x.policy_title,sub:x.city_name+' · '+(x.policy_doc_no||'无文号'),nav:'policy'})});
+    DATA.entities.forEach(x=>{if((x.entity_name+x.role).toLowerCase().includes(q)) items.push({type:'主体',label:x.entity_name,sub:x.role+' · '+x.case_id,caseId:x.case_id})});
+  }
+  state.cmdItems=items.slice(0,30); state.cmdSel=0;
+  $('#cmdList').innerHTML=state.cmdItems.length?state.cmdItems.map((x,i)=>`<div class="cmd-item ${i===0?'is-sel':''}" data-cmd="${i}">
+    <span class="badge ${x.type==='案例'?'badge-accent':x.type==='政策'?'badge-primary':x.type==='主体'?'badge-up':'badge-neutral'}">${x.type}</span>
+    <span class="cell-strong">${esc(x.label)}</span><span style="margin-left:auto;color:var(--text-tertiary);font-size:var(--font-xs)">${esc(x.sub)}</span></div>`).join('')
+    : '<div style="padding:24px;text-align:center;color:var(--text-tertiary);font-size:var(--font-sm)">未找到匹配结果</div>';
+}
+function execCmd(i){
+  const x=state.cmdItems[i]; if(!x) return;
+  $('#cmdBackdrop').classList.remove('is-open');
+  if(x.caseId) openDrawer(x.caseId);
+  else if(x.nav){state.view=x.nav; render();}
+}
+function exportCSV(){
+  let rows=[], fn='';
+  if(state.view==='policy'){rows=filtered(DATA.policies);fn='T01_city_policy_quota.csv';}
+  else if(state.view==='entities'){rows=filtered(DATA.entities);fn='T03_entity_detail.csv';}
+  else if(state.view==='metrics'){rows=DATA.metrics;fn='T06_metric_dict.csv';}
+  else {rows=filtered(DATA.cases);fn='T02_landing_case.csv';}
+  if(!rows.length){toast('当前筛选下无可导出数据','warn');return;}
+  const cols=Object.keys(rows[0]).filter(k=>!['source_name'].includes(k));
+  const csv='\ufeff'+[cols.join(',')].concat(rows.map(r=>cols.map(c=>'"'+String(r[c]==null?'':r[c]).replace(/"/g,'""')+'"').join(','))).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download=fn; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('已导出 '+fn+'（'+rows.length+' 条）','success');
+}
+function exportBrief(){
+  const txt=$('.brief')?.innerText || '';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/markdown;charset=utf-8'}));
+  a.download=`QFLP-QDLP-QDII_情报日报_${DATA.meta.as_of}.md`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('日报 Markdown 已导出','success');
+}
+
+document.addEventListener('click', e=>{
+  const nav=e.target.closest('[data-nav]'); if(nav){state.view=nav.dataset.nav; $('#distDropdown').classList.remove('is-open'); render(); window.scrollTo(0,0); return;}
+  const dt=e.target.closest('[data-type]'); if(dt){state.type=dt.dataset.type; render(); return;}
+  const dr=e.target.closest('[data-role]'); if(dr){state.role=dr.dataset.role; render(); return;}
+  const clr=e.target.closest('[data-clear]'); if(clr){const k=clr.dataset.clear; if(k==='q')state.q=''; else state[k]='ALL'; render(); return;}
+  const sort=e.target.closest('[data-sort]'); if(sort){const k=sort.dataset.sort; if(state.sortKey===k)state.sortDir=state.sortDir==='asc'?'desc':'asc'; else {state.sortKey=k;state.sortDir='desc';} render(); return;}
+  const c=e.target.closest('[data-case]'); if(c){openDrawer(c.dataset.case); return;}
+  const dtab=e.target.closest('[data-dtab]'); if(dtab){state.drawerTab=dtab.dataset.dtab; renderDrawer(); return;}
+  const od=e.target.closest('[data-open-dist]'); if(od){$('#distDropdown').classList.remove('is-open'); openModal(od.dataset.openDist); return;}
+  const act=e.target.closest('[data-act]'); if(act){if(act.dataset.act==='export')exportCSV(); if(act.dataset.act==='export-brief')exportBrief(); if(act.dataset.act==='reset'){state.city='ALL';state.type='ALL';state.status='ALL';state.q='';state.role='ALL';render();} return;}
+  const ci=e.target.closest('[data-cmd]'); if(ci){execCmd(+ci.dataset.cmd); return;}
+  const bar=e.target.closest('.bar-row'); if(bar && state.view==='dashboard'){state.city=bar.querySelector('.bar-label').textContent; render();}
+});
+$('#btnCmd').addEventListener('click',()=>{renderCmd();$('#cmdBackdrop').classList.add('is-open');$('#cmdInput').focus();});
+$('#cmdInput').addEventListener('input',renderCmd);
+$('#cmdInput').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();state.cmdSel=Math.min(Math.max(0,state.cmdItems.length-1),state.cmdSel+1);}
+  if(e.key==='ArrowUp'){e.preventDefault();state.cmdSel=Math.max(0,state.cmdSel-1);}
+  if(e.key==='Enter'){e.preventDefault();execCmd(state.cmdSel);}
+  if(e.key==='Escape')$('#cmdBackdrop').classList.remove('is-open');
+  document.querySelectorAll('.cmd-item').forEach((el,i)=>el.classList.toggle('is-sel',i===state.cmdSel));
+});
+$('#cmdBackdrop').addEventListener('click',e=>{if(e.target===$('#cmdBackdrop'))$('#cmdBackdrop').classList.remove('is-open');});
+$('#btnDist').addEventListener('click',e=>{e.stopPropagation();const d=$('#distDropdown');d.classList.toggle('is-open');$('#btnDist').setAttribute('aria-expanded',d.classList.contains('is-open'));});
+document.addEventListener('click',e=>{if(!e.target.closest('#distDropdown')&&!e.target.closest('#btnDist'))$('#distDropdown').classList.remove('is-open');});
+$('#btnMenu').addEventListener('click',()=>{$('#sidebar').classList.toggle('is-open');$('#sidebarMask').classList.toggle('is-open');});
+$('#sidebarMask').addEventListener('click',()=>{$('#sidebar').classList.remove('is-open');$('#sidebarMask').classList.remove('is-open');});
+$('#btnCollapse').addEventListener('click',()=>{const s=$('#sidebar'); if(window.innerWidth<960){s.classList.remove('is-open');$('#sidebarMask').classList.remove('is-open');} else {s.classList.toggle('is-mini');document.body.classList.toggle('sidebar-mini',s.classList.contains('is-mini'));}});
+$('#btnCloseDrawer').addEventListener('click',closeDrawer); $('#drawerMask').addEventListener('click',closeDrawer); $('#btnDrawerClose').addEventListener('click',closeDrawer);
+$('#btnDrawerExport').addEventListener('click',()=>{const c=state.drawerCase;if(!c)return;const ents=DATA.entities.filter(e=>e.case_id===c.case_id);
+  const txt=`# ${c.case_name}\n\n- 城市：${c.city_name} ${c.district}\n- 类型：${c.pilot_type}｜阶段：${c.stage}｜披露：${c.announced_date}\n- 规模：${c.fund_size_original_value!==''?c.fund_size_original_currency+' '+c.fund_size_original_value+' 亿':'未披露'}\n- 核验：${c.verification_status}\n- 来源：${byId(c.source_id).source_url}\n\n## 主体明细\n`+ents.map(e=>`- ${e.entity_name}（${e.role}）${e.commitment_original_value!==''?' · '+e.commitment_currency+' '+e.commitment_original_value+' 亿':''}`).join('\n')+`\n\n${c.summary}\n\n${DATA.meta.disclaimer}\n`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/markdown;charset=utf-8'}));a.download=`案例_${c.case_id}.md`;a.click();toast('案例卡片已导出','success');
+});
+$('#btnCloseModal').addEventListener('click',closeModal); $('#btnModalCancel').addEventListener('click',closeModal); $('#btnModalSave').addEventListener('click',saveModal);
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();renderCmd();$('#cmdBackdrop').classList.add('is-open');$('#cmdInput').focus();}
+  if(e.key==='Escape'){closeDrawer();closeModal();$('#cmdBackdrop').classList.remove('is-open');$('#distDropdown').classList.remove('is-open');}
+});
+render();
+</script>
+</body>
+</html>
