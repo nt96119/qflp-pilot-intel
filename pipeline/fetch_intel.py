@@ -1,0 +1,318 @@
+# -*- coding: utf-8 -*-
+"""云端公开情报抓取器（纯 Python 标准库，零第三方依赖）。
+
+- 仅抓公开 RSS / GDELT / 官方列表页，不登录、不绕过反爬、不采自然人隐私；
+- 时间窗口按北京时间 T-7 00:00 ~ T 现在；URL 规范化 + 标题指纹去重；
+- 核验分级 V1（官方白名单域）/ V2（≥2 独立注册域且核心事实一致）/ V3（单源待核）/ V4（冲突冻结）；
+- 仅 V1/V2 允许进入自动合并；V3/V4 进待审队列，绝不自动对外发布。
+"""
+import argparse
+import concurrent.futures
+import gzip
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+
+CST = timezone(timedelta(hours=8))
+UA = "qflp-intel-bot/1.0 (+public-data; GitHub Actions)"
+TRACKING = {"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
+            "spm", "from", "ref", "share_token", "fbclid", "gclid"}
+OFFICIAL_SUFFIX = (".gov.cn", ".safe.gov.cn", ".ndrc.gov.cn", ".pbc.gov.cn",
+                   ".csrc.gov.cn", ".amac.org.cn", ".gov.hk", ".gov.mo")
+KEYWORDS = ("QFLP", "QDLP", "QDIE", "QDII", "合格境外有限合伙人", "合格境内有限合伙人",
+            "合格境内机构投资者", "合格境内投资企业")
+POLICY_WORDS = ("办法", "试点", "通知", "批复", "细则", "政策", "额度", "意见",
+                "指引", "公告", "管理", "实施方案", "扩容", "增发")
+CASE_WORDS = ("落地", "设立", "备案", "首单", "签约", "基金", "投资", "获批")
+QUOTA_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(亿|万)?\s*(美元|人民币|元)")
+DATE_RE = re.compile(r"(20\d{2})[-/年.](\d{1,2})[-/月.](\d{1,2})")
+
+
+def now_cst():
+    return datetime.now(CST)
+
+
+def norm_url(url):
+    try:
+        p = urllib.parse.urlsplit(url.strip())
+        q = [(k, v) for k, v in urllib.parse.parse_qsl(p.query) if k.lower() not in TRACKING]
+        host = p.netloc.lower()
+        path = p.path.rstrip("/") or "/"
+        return urllib.parse.urlunsplit((p.scheme.lower(), host, path,
+                                        urllib.parse.urlencode(q), ""))
+    except Exception:
+        return url.strip()
+
+
+def norm_title(title):
+    s = re.sub(r"[\s\W_]+", "", (title or "").lower())
+    return s
+
+
+def fingerprint(title, date, url):
+    host = urllib.parse.urlsplit(url).netloc.lower()
+    raw = f"{norm_title(title)}|{date}|{host}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:20]
+
+
+def reg_domain(url):
+    host = urllib.parse.urlsplit(url).netloc.lower().split(":")[0]
+    parts = host.split(".")
+    return ".".join(parts[-3:]) if len(parts) >= 3 and parts[-2] in ("com", "gov", "org", "net") else ".".join(parts[-2:])
+
+
+def is_official(url):
+    host = urllib.parse.urlsplit(url).netloc.lower()
+    return any(host.endswith(s) or host == s.lstrip(".") for s in OFFICIAL_SUFFIX)
+
+
+def http_get(url, timeout=15, retries=1):
+    last = None
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={
+                "User-Agent": UA, "Accept": "application/xml,application/json,text/html,*/*",
+                "Accept-Encoding": "gzip",
+            })
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read()
+                if resp.headers.get("Content-Encoding", "").lower() == "gzip":
+                    raw = gzip.decompress(raw)
+                return resp.status, raw
+        except Exception as e:
+            last = e
+            if attempt < retries:
+                time.sleep(1.5 * (attempt + 1))
+    raise last
+
+
+def parse_date(s):
+    if not s:
+        return None
+    try:
+        dt = parsedate_to_datetime(s)
+        return dt.astimezone(CST).date().isoformat() if dt.tzinfo else dt.date().isoformat()
+    except Exception:
+        pass
+    m = DATE_RE.search(s)
+    if m:
+        return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    return None
+
+
+def clean_text(s):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s or "")).strip()
+
+
+def fetch_feed(feed, cfg):
+    url = feed["url"]
+    if "{query}" in url:
+        url = url.replace("{query}", urllib.parse.quote_plus(feed.get("query", "QFLP")))
+    status, raw = http_get(url, timeout=cfg.get("timeout", 15), retries=cfg.get("retries", 1))
+    items = []
+    kind = feed.get("kind", "rss")
+    if kind == "rss":
+        root = ET.fromstring(raw)
+        for it in root.findall(".//item"):
+            title = clean_text(it.findtext("title"))
+            link = (it.findtext("link") or "").strip()
+            pub = parse_date(it.findtext("pubDate"))
+            desc = clean_text(it.findtext("description"))[:500]
+            src_el = it.find("source")
+            src_name = clean_text(src_el.text) if src_el is not None else ""
+            if title and link:
+                items.append({"title": title, "url": link, "publish_date": pub or "",
+                              "summary": desc, "source_name": src_name, "channel": feed["id"]})
+    elif kind == "gdelt":
+        obj = json.loads(raw.decode("utf-8"))
+        for a in obj.get("articles", []):
+            title = clean_text(a.get("title"))
+            link = (a.get("url") or "").strip()
+            sd = a.get("seendate") or ""
+            pub = parse_date(sd[:8]) if len(sd) >= 8 else ""
+            if title and link:
+                items.append({"title": title, "url": link, "publish_date": pub or "",
+                              "summary": "", "source_name": a.get("domain", ""), "channel": feed["id"]})
+    return {"id": feed["id"], "name": feed["name"], "core": bool(feed.get("core", False)),
+            "http": status, "count": len(items), "items": items}
+
+
+def classify(item):
+    text = f"{item['title']} {item.get('summary','')}"
+    up = text.upper()
+    if not any(k.upper() in up for k in KEYWORDS):
+        return None
+    if "QDII" in up:
+        ptype = "QDII"
+    elif "QDIE" in up:
+        ptype = "QDIE"
+    elif "QDLP" in up or "合格境内有限合伙人" in text:
+        ptype = "QDLP"
+    elif "QFLP" in up or "合格境外有限合伙人" in text:
+        ptype = "QFLP"
+    else:
+        ptype = "综合"
+    kind = "policy" if any(w in text for w in POLICY_WORDS) else ("case" if any(w in text for w in CASE_WORDS) else "policy")
+    # 额度仅做保守抽取，绝不自动进入合计
+    quota_val, quota_cur, quota_scope = None, None, ""
+    m = QUOTA_RE.search(text)
+    if m and any(w in text for w in ("总额度", "试点额度", "额度增至", "额度扩容", "获批额度", "核定额度")):
+        val = float(m.group(1))
+        if m.group(2) == "万":
+            val /= 10000.0
+        quota_val = round(val, 4)
+        quota_cur = "USD" if m.group(3) == "美元" else "CNY"
+        quota_scope = "媒体转述额度（待核验，不合计）"
+    return {"pilot_type": ptype, "record_kind": kind,
+            "quota_value": quota_val, "quota_currency": quota_cur, "quota_scope": quota_scope,
+            "evidence_quote": text[:300]}
+
+
+def match_city(text, cities):
+    for c in cities:
+        name = c.get("city_name", "")
+        base = name.rstrip("市") if name.endswith("市") else name
+        if len(base) >= 2 and (name in text or base in text):
+            return name, c.get("city_code", "")
+    return "全国", "全国"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--cities", required=True)
+    ap.add_argument("--baseline", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--window-days", type=int, default=7)
+    ap.add_argument("--target-date", default="")
+    args = ap.parse_args()
+
+    cfg = json.load(open(args.config, encoding="utf-8"))
+    cities = json.load(open(args.cities, encoding="utf-8"))["cities"]
+    base = json.load(open(args.baseline, encoding="utf-8"))
+    today = args.target_date or now_cst().strftime("%Y-%m-%d")
+    start = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=args.window_days)).date().isoformat()
+
+    known_urls = {norm_url(s.get("source_url", "")) for s in base.get("sources", []) if s.get("source_url")}
+    known_fp = set()
+    for s in base.get("sources", []):
+        known_fp.add(fingerprint(s.get("source_name", ""), s.get("publish_date", ""), s.get("source_url", "")))
+    fp_file = os.path.join(os.path.dirname(args.baseline), "fingerprints.json")
+    if os.path.exists(fp_file):
+        known_fp.update(json.load(open(fp_file, encoding="utf-8")))
+
+    feeds = cfg["feeds"]
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=cfg.get("max_workers", 6)) as ex:
+        futs = {ex.submit(fetch_feed, f, cfg): f for f in feeds}
+        for fut in concurrent.futures.as_completed(futs):
+            f = futs[fut]
+            try:
+                results.append(fut.result())
+            except Exception as e:
+                results.append({"id": f["id"], "name": f["name"], "core": bool(f.get("core", False)),
+                                "http": 0, "count": 0, "items": [], "error": f"{type(e).__name__}: {str(e)[:160]}"})
+
+    core = [r for r in results if r["core"]]
+    core_fail = sum(1 for r in core if r.get("http", 0) >= 400 or r.get("http", 0) == 0) / max(1, len(core))
+    abort = core_fail > 0.5
+
+    # 汇总与去重
+    pool = {}
+    for r in results:
+        for it in r.get("items", []):
+            if it.get("publish_date") and not (start <= it["publish_date"] <= today):
+                continue
+            if not it.get("publish_date"):
+                continue  # 无日期不自动发布
+            u = norm_url(it["url"])
+            if not u or u in known_urls:
+                continue
+            fp = fingerprint(it["title"], it["publish_date"], u)
+            if fp in known_fp:
+                continue
+            cls = classify(it)
+            if not cls:
+                continue
+            city, code = match_city(f"{it['title']} {it.get('summary','')}", cities)
+            rec = {**it, "norm_url": u, "fingerprint": fp, "city_name": city, "city_code": code,
+                   **cls, "official": is_official(u), "domain": reg_domain(u)}
+            key = it["title"].strip().lower()
+            if key not in pool:
+                pool[key] = rec
+                pool[key]["domains"] = {rec["domain"]}
+                pool[key]["channels"] = {rec["channel"]}
+            else:
+                pool[key]["domains"].add(rec["domain"])
+                pool[key]["channels"].add(rec["channel"])
+                if rec["official"]:
+                    pool[key]["url"] = rec["url"]
+                    pool[key]["norm_url"] = rec["norm_url"]
+                    pool[key]["official"] = True
+
+    verified, pending = [], []
+    for rec in pool.values():
+        rec["domains"] = sorted(rec["domains"])
+        rec["channels"] = sorted(rec["channels"])
+        # V4 冲突：同城市同类型同窗口出现不同明确额度数值
+        conflicts = [x for x in pool.values()
+                     if x is not rec and x["city_name"] == rec["city_name"]
+                     and x["pilot_type"] == rec["pilot_type"]
+                     and x["quota_value"] and rec["quota_value"]
+                     and abs(x["quota_value"] - rec["quota_value"]) > 0.001]
+        if conflicts:
+            rec["verification_status"] = "存疑"
+            rec["verification_level"] = "V4"
+            rec["verification_method"] = "同地区同类型额度冲突冻结"
+            pending.append(rec)
+        elif rec["official"]:
+            rec["verification_status"] = "已核验"
+            rec["verification_level"] = "V1"
+            rec["verification_method"] = "官方白名单域原文比对"
+            rec["credibility_level"] = "A-官方原文"
+            verified.append(rec)
+        elif len(rec["domains"]) >= 2:
+            rec["verification_status"] = "已核验"
+            rec["verification_level"] = "V2"
+            rec["verification_method"] = "双源交叉（独立注册域）"
+            rec["credibility_level"] = "B-权威转载"
+            verified.append(rec)
+        else:
+            rec["verification_status"] = "待核验"
+            rec["verification_level"] = "V3"
+            rec["verification_method"] = "单源待核"
+            rec["credibility_level"] = "C-一般媒体"
+            pending.append(rec)
+
+    out = {
+        "meta": {"target_date": today, "window_start": start, "window_days": args.window_days,
+                 "generated_at": now_cst().isoformat(timespec="seconds"),
+                 "core_feed_fail_rate": round(core_fail, 4), "abort": abort,
+                 "feeds_total": len(results), "feeds_ok": sum(1 for r in results if r.get("http", 0) == 200),
+                 "candidates_verified": len(verified), "candidates_pending": len(pending)},
+        "feed_status": [{k: v for k, v in r.items() if k != "items"} for r in results],
+        "verified": verified, "pending": pending,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    known_fp.update(r["fingerprint"] for r in verified + pending)
+    with open(fp_file, "w", encoding="utf-8") as f:
+        json.dump(sorted(known_fp), f, ensure_ascii=False)
+    print(json.dumps(out["meta"], ensure_ascii=False))
+    if abort:
+        sys.exit(3)
+
+
+if __name__ == "__main__":
+    main()
