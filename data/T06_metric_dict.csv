@@ -1,7 +1,7 @@
 ﻿metric_id,metric_name,metric_code,category,definition,formula,source_tables,update_frequency,display_unit,default_currency,chart_type,status,effective_from
 M-001,试点城市覆盖数,pilot_city_count,覆盖与政策,至少有一条现行有效且已核验政策的城市数,COUNT(DISTINCT city_code),T01,每日03:00,个,CNY,KPI卡,启用,2026-12-30
 M-002,有效政策文件数,active_policy_count,覆盖与政策,现行有效的政策文件版本数,COUNT(DISTINCT record_id),T01,每日03:00,条,无,KPI卡,启用,2026-12-30
-M-003,政策额度合计（可加总口径）,total_aggregatable_quota_cny_100m,额度与规模,仅总额度/试点总额度、现行有效、已核验、可加总=1的城市额度合计,SUM(quota_cny_100m) WHERE is_aggregatable=1,T01,每日03:00,亿元,CNY,KPI卡+横向条形图,启用,2026-12-30
+M-003,地区批复总额度（可加总口径）,total_aggregatable_quota_cny_100m,额度与规模,A级官方已核验、现行有效、口径=批复上限、按quota_scope_key去重的QDLP/QDIE地区总额度之和（含深圳QDIE，不含QDII）,SUM(DISTINCT quota_scope_key → quota_usd_100m) × fx_rate,T10;T01,每日02:57,亿元,CNY,KPI卡+横向条形图,启用,2026-12-30
 M-004,本月额度净变动,quota_net_change_cny_100m,额度与规模,本月已核验额度上调与下调净额，正红负绿,SUM(delta_cny_100m),T08,每日03:00,亿元,CNY,瀑布图,启用,2026-12-30
 M-005,当月新增落地案例数,cases_added_mtd,案例与活跃度,按披露日期落在本月的已核验案例数,COUNT(DISTINCT case_id),T02,每日03:00,个,无,月度柱状图,启用,2026-12-30
 M-006,累计落地案例数,cases_total,案例与活跃度,截至数据日的全部已核验正常案例数,COUNT(DISTINCT case_id),T02,每日03:00,个,无,KPI卡,启用,2026-12-30
@@ -15,4 +15,7 @@ M-013,城市试点活跃度,city_activity_score,案例与活跃度,0.4×当月�
 M-014,核验覆盖率,verification_coverage_rate,数据质量,已核验记录数/全部非示例记录数×100%,已核验数/总数×100,T01;T02;T03,每日03:00,%,无,进度条+KPI卡,启用,2026-12-30
 M-015,待核验/存疑记录数,pending_verification_count,数据质量,需人工复核的记录条数,"COUNT(*) WHERE verification_status IN ('待核验','存疑')",T01;T02;T03,每日03:00,条,无,KPI卡+待办列表,启用,2026-12-30
 M-016,分发成功率,distribution_success_rate,分发运营,近7天发布成功次数/(已推送+成功+失败)次数×100%,见口径定义,T05,每日03:00,%,无,KPI卡+柱状图,启用,2026-12-30
-M-017,定时更新准点率,scheduler_on_time_rate,分发运营,近30天非失败且开始≤计划+5min占比,见口径定义,T04,每日03:00,%,无,KPI卡,启用,2026-12-30
+M-017,定时更新准点率,scheduler_on_time_rate,分发运营,近30天非失败且开始≤计划+5min占比,见口径定义,T04,每日02:57,%,无,KPI卡,启用,2026-12-30
+M-018,纯QDLP批复总额度,pure_qdlp_approved_quota_usd_100m,额度与规模,A级已核验、批复上限、按quota_scope_key去重的QDLP地区总额度，不含深圳QDIE 100亿美元,SUM(DISTINCT quota_scope_key → quota_usd_100m) WHERE pilot_type='QDLP' AND include_in_sum=1,T10,每日02:57,亿美元,USD,KPI副值,启用,2026-12-30
+M-019,仅展示不合计额度条目数,display_only_quota_count,额度与规模,有额度数值但因口径/层级/核验原因不进合计的A级去重条目数,COUNT(*) WHERE display_only=1,T10;T01,每日02:57,条,无,明细清单卡,启用,2026-12-30
+M-020,QDLP额度使用率（仅上海披露）,shanghai_qdlp_utilization_rate,额度与规模,仅对同时披露批复上限/累计授予/累计净汇出的地区计算，当前仅上海，不做全国合计,累计净汇出 ÷ 批复总额度,T10,按披露日,%,无,三段漏斗条,启用,2026-12-30
