@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#101722">
+<title>全国 QFLP / QDLP / QDII 试点情报 · 随身版</title>
+<style>
+:root{
+  --bg-frame:#101722;--bg-sidebar:#131C28;--bg-sidebar-active:#223248;--bg-sidebar-hover:#1B2736;--bg-sidebar-elevated:#263548;
+  --bg-canvas:#F4F6F8;--bg-surface:#FFFFFF;--bg-surface-alt:#F8FAFC;--bg-surface-hover:#F1F5F9;
+  --border-subtle:#E6EAF0;--border-default:#D8DFE8;--border-strong:#C2CCD9;--border-frame:#253344;--border-frame-strong:#33465C;
+  --color-primary:#244C6E;--color-primary-hover:#1C3E5C;--color-primary-soft:#EAF1F7;--color-primary-border:#C6D8E8;
+  --color-accent:#B0844A;--color-accent-soft:#F8F1E6;--color-accent-border:#E7D4B8;
+  --color-up:#C6362F;--color-up-soft:#FCECEA;--color-up-border:#F2C8C4;
+  --color-down:#16825A;--color-down-soft:#E7F5EF;--color-down-border:#BDE3D2;
+  --color-warn:#B5761A;--color-warn-soft:#FCF3E4;--color-warn-border:#EFD8B0;
+  --color-doubt:#E37400;--color-doubt-soft:#FDF0E3;
+  --color-info:#2C6690;--color-info-soft:#EAF3F9;--color-info-border:#C8DFEE;
+  --color-neutral:#64748B;--color-neutral-soft:#EEF1F5;
+  --text-primary:#16212E;--text-secondary:#45566A;--text-tertiary:#64748B;--text-placeholder:#7C8B9E;
+  --text-inverse:#F3F6FA;--text-inverse-secondary:#B4C2D4;--text-inverse-tertiary:#8FA0B5;
+  --radius-xs:3px;--radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-pill:999px;
+  --shadow-xs:0 1px 2px rgba(16,23,34,.04);--shadow-sm:0 2px 8px rgba(16,23,34,.07);--shadow-lg:0 12px 32px rgba(16,23,34,.18);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;
+  --font-xs:11px;--font-sm:12px;--font-base:13px;--font-md:14px;--font-lg:16px;--font-xl:20px;--font-2xl:24px;
+  --font-sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --font-num:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --topbar-h:56px;--tabbar-h:62px;--sidebar-w:224px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:var(--font-base);line-height:1.5;color:var(--text-primary);background:var(--bg-canvas);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--color-primary);text-decoration:none}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#D0D7E0;border-radius:3px}
+
+/* ── 顶栏 ───────────────────────────── */
+.topbar{position:sticky;top:0;z-index:40;min-height:var(--topbar-h);background:var(--bg-frame);color:var(--text-inverse);display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border-frame)}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.diamond{width:14px;height:14px;background:var(--color-accent);transform:rotate(45deg);border-radius:2px;flex:none}
+.brand-t{font-size:var(--font-md);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-s{font-size:10px;color:var(--text-inverse-tertiary);letter-spacing:.06em;white-space:nowrap}
+.tb-btn{width:34px;height:34px;border-radius:var(--radius-sm);border:1px solid var(--border-frame-strong);background:rgba(255,255,255,.06);color:var(--text-inverse);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.tb-btn:active{background:rgba(255,255,255,.16)}
+.tb-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7}
+.tb-date{font-size:var(--font-xs);color:var(--text-inverse-secondary);white-space:nowrap}
+.status-strip{background:#162231;color:var(--text-inverse-secondary);font-size:var(--font-xs);padding:6px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border-frame)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--color-down);display:inline-block;flex:none}
+.status-dot.warn{background:var(--color-warn)}
+.status-strip .sep{color:var(--border-frame-strong)}
+
+/* ── 主体容器 ───────────────────────── */
+.shell{min-height:calc(100vh - 90px)}
+.main{padding:14px 12px 20px;max-width:960px;margin:0 auto}
+.view-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.view-title{font-size:var(--font-xl);font-weight:600;line-height:1.25;margin:0}
+.view-sub{font-size:var(--font-xs);color:var(--text-tertiary);margin-top:3px}
+.badge{display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 6px;border-radius:var(--radius-xs);font-size:10px;font-weight:600;line-height:1;border:1px solid transparent;white-space:nowrap}
+.badge-ok{background:var(--color-info-soft);color:var(--color-info);border-color:var(--color-info-border)}
+.badge-warn{background:var(--color-warn-soft);color:var(--color-warn);border-color:var(--color-warn-border)}
+.badge-doubt{background:var(--color-doubt-soft);color:var(--color-doubt);border-color:#F2D3B3}
+.badge-primary{background:var(--color-primary-soft);color:var(--color-primary);border-color:var(--color-primary-border)}
+.badge-accent{background:var(--color-accent-soft);color:var(--color-accent);border-color:var(--color-accent-border)}
+.badge-up{background:var(--color-up-soft);color:var(--color-up);border-color:var(--color-up-border)}
+.badge-down{background:var(--color-down-soft);color:var(--color-down);border-color:var(--color-down-border)}
+.badge-neutral{background:var(--color-neutral-soft);color:var(--text-secondary);border-color:var(--border-subtle)}
+
+/* ── KPI ────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:12px 13px;box-shadow:var(--shadow-xs);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:var(--color-accent);opacity:.65;border-radius:0 2px 2px 0}
+.kpi-label{font-size:var(--font-xs);color:var(--text-tertiary);font-weight:500}
+.kpi-val{font-size:var(--font-2xl);font-weight:600;line-height:1.2;margin-top:5px;color:var(--text-primary)}
+.kpi-unit{font-size:var(--font-sm);font-weight:500;color:var(--text-tertiary);margin-left:2px}
+.kpi-sub{font-size:var(--font-xs);color:var(--text-tertiary);margin-top:4px}
+.kpi-sub b{font-weight:600}
+
+/* ── 卡片与区块 ─────────────────────── */
+.card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);box-shadow:var(--shadow-xs);margin-bottom:12px;overflow:hidden}
+.card-h{padding:11px 13px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg-surface-alt)}
+.card-t{font-size:var(--font-md);font-weight:600}
+.card-b{padding:12px 13px}
+.sec-title{font-size:var(--font-sm);font-weight:600;color:var(--text-secondary);margin:16px 2px 8px;display:flex;align-items:center;justify-content:space-between}
+.note{font-size:var(--font-xs);color:var(--text-tertiary);line-height:1.6}
+.foot-note{font-size:var(--font-xs);color:var(--text-tertiary);padding:6px 2px 4px;line-height:1.7;border-top:1px dashed var(--border-default);margin-top:14px}
+
+/* ── 筛选 ───────────────────────────── */
+.filter{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:9px;margin-bottom:12px;box-shadow:var(--shadow-xs)}
+.search-row{display:flex;gap:7px;margin-bottom:8px}
+.input{height:34px;flex:1;min-width:0;padding:0 10px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--bg-surface);font-size:var(--font-sm);outline:none}
+.input:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-soft)}
+.select{height:34px;padding:0 8px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--bg-surface);font-size:var(--font-sm);max-width:124px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{height:27px;padding:0 10px;border-radius:var(--radius-pill);border:1px solid var(--border-default);background:var(--bg-surface);color:var(--text-secondary);font-size:var(--font-xs);white-space:nowrap;flex:none}
+.chip[aria-pressed="true"]{background:var(--color-primary-soft);color:var(--color-primary);border-color:var(--color-primary-border);font-weight:600}
+.filter-meta{font-size:var(--font-xs);color:var(--text-tertiary);margin-top:7px;display:flex;justify-content:space-between;align-items:center}
+
+/* ── 数据条目卡 ─────────────────────── */
+.item{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:12px 13px;margin-bottom:9px;box-shadow:var(--shadow-xs);position:relative}
+.item.is-new::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--color-up);border-radius:0 2px 2px 0}
+.item-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.item-title{font-size:var(--font-md);font-weight:600;line-height:1.4;color:var(--text-primary);margin:0 0 5px}
+.item-meta{font-size:var(--font-xs);color:var(--text-tertiary);line-height:1.65}
+.item-meta b{color:var(--text-secondary);font-weight:500}
+.item-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border-subtle)}
+.amt{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:600;color:var(--text-primary)}
+.amt small{font-family:var(--font-sans);font-weight:400;color:var(--text-tertiary);font-size:var(--font-xs);margin-left:5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 11px;border-radius:var(--radius-sm);font-size:var(--font-xs);font-weight:500;border:1px solid var(--border-default);background:var(--bg-surface);color:var(--text-secondary);white-space:nowrap}
+.btn:active{background:var(--bg-surface-hover)}
+.btn-primary{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
+.btn-accent{background:var(--color-accent-soft);color:#8A6736;border-color:var(--color-accent-border)}
+.btn-sm{height:25px;padding:0 8px;font-size:10px}
+.btn-block{width:100%}
+.row{display:flex;align-items:center;gap:8px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wrap{flex-wrap:wrap}
+.src-link{font-size:var(--font-xs);color:var(--color-primary);display:inline-flex;align-items:center;gap:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row{margin-bottom:10px}
+.bar-head{display:flex;justify-content:space-between;font-size:var(--font-xs);margin-bottom:4px;gap:8px}
+.bar-track{height:7px;background:var(--bg-surface-alt);border-radius:4px;overflow:hidden;border:1px solid var(--border-subtle)}
+.bar-fill{height:100%;background:var(--color-primary);border-radius:4px}
+.bar-fill.warn{background:var(--color-warn)}
+.bar-note{font-size:10px;color:var(--text-tertiary);margin-top:3px}
+.role-group{margin:0 0 14px}
+.role-title{font-size:var(--font-xs);font-weight:600;color:var(--text-tertiary);letter-spacing:.04em;margin:0 0 7px 2px}
+
+/* ── 底部导航 ───────────────────────── */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(var(--tabbar-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg-sidebar);border-top:1px solid var(--border-frame);display:grid;grid-template-columns:repeat(5,1fr)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text-inverse-tertiary);font-size:10px;position:relative}
+.tab svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}
+.tab[aria-current="page"]{color:var(--text-inverse)}
+.tab[aria-current="page"] svg{stroke:var(--color-accent)}
+.tab[aria-current="page"]::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:2px;background:var(--color-accent);border-radius:0 0 2px 2px}
+
+/* ── 桌面侧栏（宽屏自动切回左功能/右结果）── */
+.sidebar{display:none}
+@media(min-width:900px){
+  body{padding-bottom:0}
+  .tabbar{display:none}
+  .sidebar{display:flex;flex-direction:column;position:fixed;top:var(--topbar-h);left:0;bottom:0;width:var(--sidebar-w);background:var(--bg-sidebar);border-right:1px solid var(--border-frame);padding:10px 8px;z-index:35}
+  .side-g{font-size:10px;letter-spacing:.08em;color:var(--text-inverse-tertiary);padding:12px 10px 6px;font-weight:600}
+  .side-item{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:var(--radius-sm);color:var(--text-inverse-secondary);font-size:var(--font-base);margin-bottom:2px;text-align:left;width:100%}
+  .side-item svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
+  .side-item[aria-current="page"]{background:var(--bg-sidebar-active);color:var(--text-inverse);box-shadow:inset 2px 0 0 var(--color-accent)}
+  .side-item[aria-current="page"] svg{stroke:var(--color-accent)}
+  .side-cnt{margin-left:auto;background:var(--bg-sidebar-elevated);color:var(--text-inverse-secondary);border-radius:var(--radius-pill);font-size:10px;padding:1px 6px;font-family:var(--font-num)}
+  .side-foot{margin-top:auto;border-top:1px solid var(--border-frame);padding:12px 10px 4px;font-size:var(--font-xs);color:var(--text-inverse-tertiary);line-height:1.7}
+  .main{margin-left:var(--sidebar-w);max-width:1200px;padding:20px 26px 40px}
+  .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .list-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+  .list-2 .item{margin-bottom:0}
+  .topbar{padding:8px 20px}
+  .status-strip{padding:6px 20px}
+}
+@media(min-width:1280px){.kpi-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* ── 底部抽屉 / 弹层 ─────────────────── */
+.mask{position:fixed;inset:0;background:rgba(16,23,34,.48);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
+.mask.is-open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:90;max-height:88vh;background:var(--bg-surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-lg);transform:translateY(100%);transition:transform .26s var(--ease);display:flex;flex-direction:column}
+.sheet.is-open{transform:translateY(0)}
+@media(min-width:900px){.sheet{left:auto;width:480px;top:0;bottom:0;max-height:none;border-radius:0;transform:translateX(100%)}.sheet.is-open{transform:translateX(0)}}
+.sheet-h{padding:14px 16px 10px;border-bottom:1px solid var(--border-subtle)}
+.handle{width:36px;height:4px;background:var(--border-default);border-radius:3px;margin:0 auto 10px}
+@media(min-width:900px){.handle{display:none}}
+.sheet-t{font-size:var(--font-lg);font-weight:600;line-height:1.35;padding-right:28px}
+.sheet-x{position:absolute;top:12px;right:14px;width:28px;height:28px;border-radius:50%;background:var(--bg-surface-alt);color:var(--text-secondary);font-size:16px;display:flex;align-items:center;justify-content:center}
+.sheet-tabs{display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--border-subtle)}
+.sheet-tab{height:38px;font-size:var(--font-sm);color:var(--text-tertiary);border-bottom:2px solid transparent}
+.sheet-tab[aria-selected="true"]{color:var(--color-primary);border-bottom-color:var(--color-primary);font-weight:600}
+.sheet-b{flex:1;overflow-y:auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.kv{display:grid;grid-template-columns:88px 1fr;gap:6px 10px;font-size:var(--font-sm);margin-bottom:12px}
+.kv dt{color:var(--text-tertiary);font-size:var(--font-xs)}
+.kv dd{margin:0;color:var(--text-primary);word-break:break-word}
+.entity-row{padding:10px 11px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);margin-bottom:7px}
+.entity-row .nm{font-weight:600;font-size:var(--font-sm);margin-bottom:3px}
+.entity-row .mt{font-size:var(--font-xs);color:var(--text-tertiary)}
+.text-block{white-space:pre-wrap;font-size:var(--font-sm);line-height:1.75;background:var(--bg-surface-alt);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:12px;max-height:52vh;overflow-y:auto;font-family:var(--font-sans)}
+
+/* ── 搜索弹层与 Toast ───────────────── */
+.cmd{position:fixed;top:8vh;left:12px;right:12px;max-width:560px;margin:0 auto;z-index:100;background:var(--bg-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);overflow:hidden;display:none}
+.cmd.is-open{display:block}
+.cmd-in{padding:10px 12px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:8px}
+.cmd-in .input{border:0;box-shadow:none;height:32px}
+.cmd-list{max-height:56vh;overflow-y:auto;padding:6px}
+.cmd-item{padding:9px 10px;border-radius:var(--radius-sm);display:flex;align-items:center;gap:8px;font-size:var(--font-sm);width:100%;text-align:left}
+.cmd-item:active,.cmd-item:hover{background:var(--bg-surface-hover)}
+.cmd-empty{padding:24px;text-align:center;color:var(--text-tertiary);font-size:var(--font-sm)}
+.toast{position:fixed;top:calc(var(--topbar-h) + 10px);left:50%;transform:translateX(-50%);z-index:120;background:#16212E;color:#F3F6FA;border-radius:var(--radius-sm);padding:9px 14px;font-size:var(--font-sm);box-shadow:var(--shadow-lg);max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+mark{background:var(--color-accent-soft);color:var(--text-primary);border-radius:2px;padding:0 1px}
+.ext-card{padding:11px 12px;border:1px solid var(--border-default);border-radius:var(--radius-sm);margin-bottom:8px;background:var(--bg-surface-alt)}
+.ext-card h4{margin:0 0 4px;font-size:var(--font-sm);display:flex;align-items:center;justify-content:space-between}
+.ext-card p{margin:0;font-size:var(--font-xs);color:var(--text-tertiary);line-height:1.6}
+.divider{height:1px;background:var(--border-subtle);margin:10px 0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="diamond" aria-hidden="true"></span><div style="min-width:0"><div class="brand-t">QFLP 试点情报 · 随身版</div><div class="brand-s">QFLP · QDLP · QDII</div></div></div>
+  <span class="tb-date" id="tbDate"></span>
+  <button class="tb-btn" id="btnSearch" aria-label="全局搜索" title="全局搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+</header>
+<div class="status-strip" id="statusStrip"></div>
+
+<nav class="sidebar" id="sidebar" aria-label="功能导航"></nav>
+<div class="shell"><main class="main" id="main"></main></div>
+
+<nav class="tabbar" id="tabbar" aria-label="底部功能导航"></nav>
+
+<div class="mask" id="mask"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="详情">
+  <div class="sheet-h"><div class="handle"></div><div id="sheetHead"></div><button class="sheet-x" id="sheetClose" aria-label="关闭">×</button></div>
+  <div class="sheet-tabs" id="sheetTabs"></div>
+  <div class="sheet-b" id="sheetBody"></div>
+</section>
+
+<div class="cmd" id="cmd" role="dialog" aria-modal="true" aria-label="全局搜索">
+  <div class="cmd-in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="input" id="cmdInput" placeholder="搜城市、政策、基金、LP/GP/被投企业…" autocomplete="off"></div>
+  <div class="cmd-list" id="cmdList"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept=".json,application/json" class="hidden">
+
+<script>
+/* 未来扩展配置：当前全部关闭，手机/微信版零网络请求、零托管依赖 */
+const EXTENSIONS={
+  cloudServer:{enabled:false,label:"云服务器",need:"主机地址、SSH密钥或 Webhook Token、部署目录与回滚策略"},
+  staticSite:{enabled:false,label:"静态托管网站",need:"托管平台账号、发布目录与域名；每日重发授权"},
+  wechatOA:{enabled:false,label:"微信公众号",need:"已认证企业主体、AppID/AppSecret、IP白名单、人工审核双控"}
+};
+const BUILTIN={"meta":{"as_of":"2026-12-30","batch_id":"BATCH-20261230-0300","fx_rate":6.7002,"fx_date":"2026-12-29","generated_at":"2026-12-30 08:45:00","fx_source":"中国外汇交易中心2026-12-29人民币汇率中间价（新华网）","disclaimer":"本工作台基于公开政策文件、官方披露与公开报道整理，不构成投资建议；具体以监管部门与官方文件为准。"},"sources":[{"source_id":"SRC-20261230-0001","source_name":"上海市人民政府办公厅印发《关于深化上海全球资产管理中心建设的若干意见》的通知（沪府办发〔2026〕8号）","source_url":"https://www.shanghai.gov.cn/zhengce/detail?businessId=75aaea49da7a4ca3b884e2b301308c15&siteId=0001","source_type":"政策文件","publisher":"上海市人民政府办公厅","publish_date":"2026-05-28","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0002","source_name":"陕西自贸试验区开展合格境外有限合伙人(QFLP)试点办法（陕金办发〔2026〕35号）","source_url":"https://fsa.shaanxi.gov.cn/sy/tzgg/202604/t20260410_3628924.html","source_type":"政策文件","publisher":"中共陕西省委金融委员会办公室等七部门","publish_date":"2026-04-08","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0003","source_name":"柳州市合格境外有限合伙人试点办法（柳商规〔2026〕2号）","source_url":"http://swj.liuzhou.gov.cn/zwgk/fdzdgknr/zcwj/sbjswzcfg/202607/t20260716_3773838.shtml","source_type":"政策文件","publisher":"柳州市商务局等6部门","publish_date":"2026-06-30","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0004","source_name":"合格境内机构投资者(QDII)投资额度审批情况表（截至2026年3月末）","source_url":"http://m.safe.gov.cn/big5/big5/www.safe.gov.cn/shenzhen/file/file/20260410/3af7dc29f0454540900b921799c7e967.pdf","source_type":"监管公告","publisher":"国家外汇管理局","publish_date":"2026-04-10","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0005","source_name":"QDII额度再扩容!53家证券基金机构合计新增37.2亿美元","source_url":"https://wap.eastmoney.com/a/202608303859472287.html","source_type":"公开报道","publisher":"东方财富网","publish_date":"2026-08-30","credibility_level":"B-权威转载","verification_status":"已核验","verification_method":"双源交叉","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0006","source_name":"68.4亿美元新增额度落地 QDII基金申购密集调整","source_url":"http://dz.jjckb.cn/www/pages/webpage2009/html/2026-09/07/content_118489.htm","source_type":"公开报道","publisher":"经济参考报","publish_date":"2026-09-07","credibility_level":"B-权威转载","verification_status":"已核验","verification_method":"双源交叉","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0007","source_name":"国家外汇管理局批复青岛市开展QDLP对外投资试点业务","source_url":"http://jrb.qingdao.gov.cn/jrdt/202111/t20211108_3784340.shtml","source_type":"官方披露","publisher":"青岛市地方金融管理局","publish_date":"2021-11-08","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0008","source_name":"解码前海集聚区⑱ 壮大耐心资本,赋能新质生产力","source_url":"https://www.nfnews.com/content/voApz25G6R.html","source_type":"公开报道","publisher":"南方新闻网（来源：深圳前海）","publish_date":"2026-12-01","credibility_level":"B-权威转载","verification_status":"待核验","verification_method":"机器初筛","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0009","source_name":"金融业-外商投资试点支持（QFLP一次性支持100万元）","source_url":"https://qfzx.szft.gov.cn/sys/project/declaration/page/detial?id=202601071040315219194200064","source_type":"政策文件","publisher":"深圳市福田区企业服务平台","publish_date":"2026-01-07","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0010","source_name":"黄浦区关于推动金融服务业高质量发展的实施办法（黄投促办规〔2026〕1号）","source_url":"https://www.shanghai.gov.cn/zhengce/detail?businessId=9e94a38c-55ce-4798-b9cb-6101c541f380&siteId=0071","source_type":"政策文件","publisher":"上海市黄浦区投资促进办公室","publish_date":"2026-09-30","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0011","source_name":"自贸金融创新政策赋能 优质外资基金项目加速落地滨海新区","source_url":"https://www.teda.gov.cn/contents/636/118751.html","source_type":"官方披露","publisher":"天津经济技术开发区管委会（转载津云）","publish_date":"2026-12-16","credibility_level":"B-权威转载","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0012","source_name":"海外资管机构赴上海投资指南 2026","source_url":"https://www.amac.org.cn/hdjl/gjjl/202611/P020261112587333742872.pdf","source_type":"行业协会","publisher":"中国证券投资基金业协会等","publish_date":"2026-11-12","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0013","source_name":"中国(上海)自贸区临港新片区跨境贸易投资高水平开放外汇管理改革试点实施细则","source_url":"http://m.safe.gov.cn/big5/big5/www.safe.gov.cn/shanghai/file/file/20220129/fba76b6836cd4014ada0c7c7c5aacc2c.pdf","source_type":"监管公告","publisher":"国家外汇管理局上海市分局","publish_date":"2022-01-29","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0014","source_name":"外资加仓!2026年北京市首只QFLP基金落地西城","source_url":"https://peking.bjd.com.cn/content/s69c73d92e4b0687a28932c23.html","source_type":"公开报道","publisher":"北京日报客户端","publish_date":"2026-04-15","credibility_level":"B-权威转载","verification_status":"已核验","verification_method":"双源交叉","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0015","source_name":"“两区”建设加速推进:多个“首次”助力企业创新发展","source_url":"https://news.qq.com/rain/a/20260417A0863000","source_type":"公开报道","publisher":"北京商报（腾讯新闻转载）","publish_date":"2026-04-17","credibility_level":"B-权威转载","verification_status":"已核验","verification_method":"双源交叉","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0016","source_name":"陕西力拓信新科创基金首批资金到账","source_url":"https://m.jiemian.com/article/14493072.html","source_type":"公开报道","publisher":"界面新闻（来源：西咸新区）","publish_date":"2026-05-01","credibility_level":"B-权威转载","verification_status":"已核验","verification_method":"双源交叉","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0017","source_name":"首期资金到账 陕西省第三支QFLP试点基金进入实质性运营阶段","source_url":"http://xafbapp.xiancn.com/app/template/displayTemplate/news/newsDetail/50817/7430181.html?isShare=true","source_type":"公开报道","publisher":"西安日报","publish_date":"2026-05-01","credibility_level":"B-权威转载","verification_status":"已核验","verification_method":"双源交叉","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0018","source_name":"全省首个QFLP项目落地长沙经开区","source_url":"https://cswbbsg.icswb.com/h/103024/20260328/971393.html","source_type":"公开报道","publisher":"长沙晚报","publish_date":"2026-03-28","credibility_level":"C-一般媒体","verification_status":"待核验","verification_method":"机器初筛","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0019","source_name":"科勒资本无锡7亿元QFLP项目签约落地无锡高新区","source_url":"http://www.chinahightech.com/yuanqu/2026-07/18/content_549496.html","source_type":"公开报道","publisher":"中国高新技术产业导报","publish_date":"2026-07-18","credibility_level":"C-一般媒体","verification_status":"待核验","verification_method":"机器初筛","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0020","source_name":"上海国资 第23期（上海丰隆星河QFLP基金落地）","source_url":"https://www.gzw.sh.gov.cn/shgzw_zxzx_xxjb/20261201/ab5b1a20f86b49c1b32441cacc06bde9.html","source_type":"官方披露","publisher":"上海市国有资产监督管理委员会","publish_date":"2026-12-01","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"双源交叉","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0021","source_name":"外资加码上海科创:新加坡丰隆星河5亿元QFLP基金落地","source_url":"https://gov.sohu.com/a/997576223_120933031","source_type":"公开报道","publisher":"投资上海（搜狐转载）","publish_date":"2026-03-18","credibility_level":"C-一般媒体","verification_status":"待核验","verification_method":"机器初筛","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0022","source_name":"开工、开业、签约……狮山勾勒产业升级新图景（新宏睿QFLP基金签约）","source_url":"https://www.snd.gov.cn/hqqrmzf/zwxw/202609/1320be18114f46c2a861e9a69f39d12f.shtml","source_type":"官方披露","publisher":"苏州高新区（虎丘区）宣传部","publish_date":"2026-09-04","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0023","source_name":"汇丰中国落地首单QDLP托管业务","source_url":"https://www.stcn.com/article/search.html?keyword=%E6%B1%87%E4%B8%B0%E4%B8%AD%E5%9B%BD&search_type=news&sorter=time&uncertainty=1","source_type":"公开报道","publisher":"证券时报","publish_date":"2026-06-17","credibility_level":"B-权威转载","verification_status":"待核验","verification_method":"机器初筛","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0024","source_name":"一只债基、一张牌照、一场策略会 贝莱德公募迎来三线重构","source_url":"https://funds.hexun.com/2026-09-24/225056673.html","source_type":"公开报道","publisher":"和讯网（观点网）","publish_date":"2026-09-24","credibility_level":"B-权威转载","verification_status":"已核验","verification_method":"双源交叉","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0025","source_name":"嘉兴高新集团首只QFLP基金开始“发电”","source_url":"https://m.toutiao.com/article/7712024548485235200","source_type":"公开报道","publisher":"读嘉客户端（今日头条转载）","publish_date":"2026-06-01","credibility_level":"C-一般媒体","verification_status":"待核验","verification_method":"机器初筛","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0026","source_name":"关于市政协十五届五次会议第393号提案的复函（市金办函〔2026〕40号）","source_url":"https://jrb.xa.gov.cn/zwgk/jytabl/2113193060704292865.html","source_type":"官方披露","publisher":"中共西安市委金融委员会办公室","publish_date":"2026-06-09","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0027","source_name":"人民币市场汇价(12月29日) 100美元=670.02人民币","source_url":"https://www.xinhuanet.com/20261229/feac7eee03104b6db16b43cdd9dc52d6/c.html","source_type":"监管公告","publisher":"中国外汇交易中心（新华网发布）","publish_date":"2026-12-29","credibility_level":"A-官方原文","verification_status":"已核验","verification_method":"原文比对","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0028","source_name":"上半年QDII额度大扩容,境内主体出海投资空间进一步打开","source_url":"https://jrj.sh.gov.cn/ZXYW178/20260702/f50daaccdc6245c79565766396179567.html","source_type":"官方披露","publisher":"上海市地方金融管理局转载第一财经","publish_date":"2026-07-02","credibility_level":"B-权威转载","verification_status":"已核验","verification_method":"双源交叉","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""},{"source_id":"SRC-20261230-0029","source_name":"证券基金机构QDII额度首破千亿美元","source_url":"https://www.stcn.com/article/search.html?keyword=%E6%B1%87%E4%B8%B0%E4%B8%AD%E5%9B%BD&search_type=news&sorter=time&uncertainty=1","source_type":"公开报道","publisher":"证券时报","publish_date":"2026-08-31","credibility_level":"B-权威转载","verification_status":"已核验","verification_method":"双源交叉","crawl_date":"2026-12-30","http_status":200,"is_demo_data":0,"note":""}],"policies":[{"record_id":"POL-3100-QFLP-2026001","city_name":"上海市","city_code":"3100","region":"华东","pilot_type":"QFLP","policy_title":"关于深化上海全球资产管理中心建设的若干意见","policy_doc_no":"沪府办发〔2026〕8号","issuing_authority":"上海市人民政府办公厅","issue_date":"2026-05-28","effective_date":"2026-06-01","expiry_date":"","policy_status":"现行有效","quota_original_value":null,"quota_original_currency":null,"quota_usd_100m":"","quota_cny_100m":"","fx_rate":"","fx_date":"","quota_type":"未披露","quota_scope_note":"持续优化QFLP试点，完善主体设立“一口受理”，提升跨境投资便利化水平；未公布新增总额度","is_aggregatable":0,"min_fund_size":"","investor_threshold":"","investment_scope":"负面清单以外的境内投资活动（不含房地产企业和地方政府融资平台），可通过股权、债权等形式开展","source_id":"SRC-20261230-0001","source_url":"https://www.shanghai.gov.cn/zhengce/detail?businessId=75aaea49da7a4ca3b884e2b301308c15&siteId=0001","source_name":"上海市人民政府办公厅印发《关于深化上海全球资产管理中心建设的若干意见》的通知（沪府办发〔2026〕8号）","verification_status":"已核验","is_demo_data":0,"data_quality_flag":"","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"record_id":"POL-6100-QFLP-2026001","city_name":"陕西自贸试验区（西安）","city_code":"6100","region":"西北","pilot_type":"QFLP","policy_title":"陕西自贸试验区开展合格境外有限合伙人(QFLP)试点办法","policy_doc_no":"陕金办发〔2026〕35号","issuing_authority":"中共陕西省委金融委员会办公室等七部门","issue_date":"2026-04-08","effective_date":"2026-04-08","expiry_date":"","policy_status":"现行有效","quota_original_value":null,"quota_original_currency":null,"quota_usd_100m":"","quota_cny_100m":"","fx_rate":"","fx_date":"","quota_type":"未披露","quota_scope_note":"联合会商后书面明确试点额度；试点基金注册地须在陕西自贸试验区，管理企业不作注册地限制；实行余额管理","is_aggregatable":0,"min_fund_size":"管理企业备案管理基金规模不低于1亿元人民币或等值外币","investor_threshold":"境外机构投资者净资产≥500万美元等值、单笔≥100万美元等值；境内机构投资者净资产≥1000万元、单笔≥100万元；境内外个人单笔≥100万元人民币","investment_scope":"非上市公司股权；上市公司非公开发行和交易的普通股；境内私募股权/创投基金；夹层投资、私募债、不良资产","source_id":"SRC-20261230-0002","source_url":"https://fsa.shaanxi.gov.cn/sy/tzgg/202604/t20260410_3628924.html","source_name":"陕西自贸试验区开展合格境外有限合伙人(QFLP)试点办法（陕金办发〔2026〕35号）","verification_status":"已核验","is_demo_data":0,"data_quality_flag":"","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"record_id":"POL-4502-QFLP-2026001","city_name":"柳州市","city_code":"4502","region":"华南","pilot_type":"QFLP","policy_title":"柳州市合格境外有限合伙人试点办法","policy_doc_no":"柳商规〔2026〕2号","issuing_authority":"柳州市商务局等6部门","issue_date":"2026-06-30","effective_date":"2026-07-10","expiry_date":"2029-07-10","policy_status":"现行有效","quota_original_value":null,"quota_original_currency":null,"quota_usd_100m":"","quota_cny_100m":"","fx_rate":"","fx_date":"","quota_type":"未披露","quota_scope_note":"未设硬性注册资本/首次出资比例/出资期限条件；未公布试点总额度","is_aggregatable":0,"min_fund_size":"","investor_threshold":"投资者应具备与认缴资本相匹配的出资能力","investment_scope":"未上市公司股权；上市公司非公开发行和交易普通股；不良资产；境内私募股权/创投基金（可采用FOF形式）","source_id":"SRC-20261230-0003","source_url":"http://swj.liuzhou.gov.cn/zwgk/fdzdgknr/zcwj/sbjswzcfg/202607/t20260716_3773838.shtml","source_name":"柳州市合格境外有限合伙人试点办法（柳商规〔2026〕2号）","verification_status":"已核验","is_demo_data":0,"data_quality_flag":"","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"record_id":"POL-3702-QDLP-2021001","city_name":"青岛市","city_code":"3702","region":"华东","pilot_type":"QDLP","policy_title":"国家外汇管理局批复青岛市开展QDLP对外投资试点业务","policy_doc_no":"","issuing_authority":"国家外汇管理局 / 青岛市地方金融监督管理局","issue_date":"2021-11-08","effective_date":"2021-11-08","expiry_date":"","policy_status":"现行有效","quota_original_value":30,"quota_original_currency":"USD","quota_usd_100m":30.0,"quota_cny_100m":201.006,"fx_rate":6.7002,"fx_date":"2026-12-29","quota_type":"试点总额度","quota_scope_note":"青岛市QDLP对外投资试点总额度30亿美元；对外投资额度实行余额管理","is_aggregatable":1,"min_fund_size":"","investor_threshold":"单只试点基金认购金额不低于100万元人民币或等值外币；法人净资产≥1000万元或个人金融资产≥300万元","investment_scope":"境外非上市股权和债权、境外证券市场及其他经批准的投资业务","source_id":"SRC-20261230-0007","source_url":"http://jrb.qingdao.gov.cn/jrdt/202111/t20211108_3784340.shtml","source_name":"国家外汇管理局批复青岛市开展QDLP对外投资试点业务","verification_status":"已核验","is_demo_data":0,"data_quality_flag":"","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"record_id":"POL-4403-QFLP-2026001","city_name":"深圳市（前海）","city_code":"4403","region":"华南","pilot_type":"QFLP","policy_title":"前海QFLP总量管理试点（集聚区进展披露）","policy_doc_no":"","issuing_authority":"深圳前海","issue_date":"2026-12-01","effective_date":"2026-12-01","expiry_date":"","policy_status":"现行有效","quota_original_value":9,"quota_original_currency":"USD","quota_usd_100m":9.0,"quota_cny_100m":60.3018,"fx_rate":6.7002,"fx_date":"2026-12-29","quota_type":"总额度","quota_scope_note":"首批QFLP总量管理试点9亿美元总量管理额度，使用率近五成；前海QFLP试点管理企业超90家（占全市八成），中国香港资本占比近九成。该额度为单源媒体转述，待官方原文印证","is_aggregatable":0,"min_fund_size":"","investor_threshold":"面向中国香港的QFLP试点优化措施：降低准入要求、简化申办流程、拓宽投资范围","investment_scope":"跨境双向股权投资","source_id":"SRC-20261230-0008","source_url":"https://www.nfnews.com/content/voApz25G6R.html","source_name":"解码前海集聚区⑱ 壮大耐心资本,赋能新质生产力","verification_status":"待核验","is_demo_data":0,"data_quality_flag":"单源待核","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"record_id":"POL-1200-QFLP-2025001","city_name":"天津市（滨海新区）","city_code":"1200","region":"华北","pilot_type":"QFLP","policy_title":"天津滨海新区合格境外有限合伙人试点办法","policy_doc_no":"","issuing_authority":"天津市滨海新区","issue_date":"2025-12-01","effective_date":"2025-12-01","expiry_date":"","policy_status":"现行有效","quota_original_value":null,"quota_original_currency":null,"quota_usd_100m":"","quota_cny_100m":"","fx_rate":"","fx_date":"","quota_type":"未披露","quota_scope_note":"覆盖经开区、天津港保税区、滨海高新区、东疆综保区、中新天津生态城五大开发区；不设硬性资产规模或出资门槛；常年受理，资格认定原则上5个工作日内答复。2026年1—9月滨海新区QFLP基金实缴规模9.2亿美元，占全市实际使用外资超40%；累计落地试点基金68支、认缴规模超419亿元（实缴与认缴非额度，不计入总额度）","is_aggregatable":0,"min_fund_size":"","investor_threshold":"对管理企业、基金及境外投资者不设硬性资产规模或出资门槛","investment_scope":"正面清单：未上市企业股权、上市公司定向增发、夹层投资、私募债、不良资产；可通过FOF投资不动产私募基金等","source_id":"SRC-20261230-0011","source_url":"https://www.teda.gov.cn/contents/636/118751.html","source_name":"自贸金融创新政策赋能 优质外资基金项目加速落地滨海新区","verification_status":"已核验","is_demo_data":0,"data_quality_flag":"","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"record_id":"POL-3100-QDLP-2013001","city_name":"上海市","city_code":"3100","region":"华东","pilot_type":"QDLP","policy_title":"上海QDLP试点首批额度及2026年额度循环使用优化","policy_doc_no":"","issuing_authority":"上海市QDLP试点联席会议 / 上海市人民政府办公厅","issue_date":"2013-01-01","effective_date":"2013-01-01","expiry_date":"","policy_status":"已修订","quota_original_value":3,"quota_original_currency":"USD","quota_usd_100m":3.0,"quota_cny_100m":20.1006,"fx_rate":6.7002,"fx_date":"2026-12-29","quota_type":"总额度","quota_scope_note":"2013年首批6家境外大型对冲基金公司共获3亿美元QDLP额度（每家5000万美元），属历史首批额度，非现行总额度；2026年5月沪府办发〔2026〕8号提出提高QDLP试点额度使用效率、促进试点额度循环利用","is_aggregatable":0,"min_fund_size":"","investor_threshold":"境内合格有限合伙人单只基金认购≥100万元；法人净资产≥1000万元或个人金融资产≥300万元","investment_scope":"境外公募基金、私募对冲基金、私募股权基金；主要采取联接基金结构","source_id":"SRC-20261230-0012","source_url":"https://www.amac.org.cn/hdjl/gjjl/202611/P020261112587333742872.pdf","source_name":"海外资管机构赴上海投资指南 2026","verification_status":"已核验","is_demo_data":0,"data_quality_flag":"","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"record_id":"POL-3100-QDII-2026001","city_name":"上海市","city_code":"3100","region":"华东","pilot_type":"QDII","policy_title":"关于深化上海全球资产管理中心建设的若干意见（QDII条款）","policy_doc_no":"沪府办发〔2026〕8号","issuing_authority":"上海市人民政府办公厅","issue_date":"2026-05-28","effective_date":"2026-06-01","expiry_date":"","policy_status":"现行有效","quota_original_value":null,"quota_original_currency":null,"quota_usd_100m":"","quota_cny_100m":"","fx_rate":"","fx_date":"","quota_type":"未披露","quota_scope_note":"支持符合条件的资产管理机构依托QDII业务有序满足投资者跨境投资需求。重要口径：QDII额度由国家外汇管理局按机构核准，不按城市分配，故不计入城市政策额度合计","is_aggregatable":0,"min_fund_size":"","investor_threshold":"","investment_scope":"境外证券市场","source_id":"SRC-20261230-0001","source_url":"https://www.shanghai.gov.cn/zhengce/detail?businessId=75aaea49da7a4ca3b884e2b301308c15&siteId=0001","source_name":"上海市人民政府办公厅印发《关于深化上海全球资产管理中心建设的若干意见》的通知（沪府办发〔2026〕8号）","verification_status":"已核验","is_demo_data":0,"data_quality_flag":"","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"record_id":"POL-3100-QFLP-2023001","city_name":"上海市","city_code":"3100","region":"华东","pilot_type":"QFLP","policy_title":"上海市QFLP试点外汇管理新政由临港新片区扩大至全市","policy_doc_no":"","issuing_authority":"国家外汇管理局上海市分局","issue_date":"2023-02-17","effective_date":"2023-02-17","expiry_date":"","policy_status":"现行有效","quota_original_value":null,"quota_original_currency":null,"quota_usd_100m":"","quota_cny_100m":"","fx_rate":"","fx_date":"","quota_type":"未披露","quota_scope_note":"同一QFLP管理企业可在管理的各QFLP基金之间灵活调剂使用额度；取消外汇再投资登记、货币出资入账登记与结汇待支付账户要求；组织形式拓宽至公司制、合伙制、契约制","is_aggregatable":0,"min_fund_size":"","investor_threshold":"","investment_scope":"股权、债权等形式在境内开展负面清单以外各类投资（房地产企业和地方政府融资平台除外）","source_id":"SRC-20261230-0012","source_url":"https://www.amac.org.cn/hdjl/gjjl/202611/P020261112587333742872.pdf","source_name":"海外资管机构赴上海投资指南 2026","verification_status":"已核验","is_demo_data":0,"data_quality_flag":"","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"record_id":"POL-4403-QFLP-2026002","city_name":"深圳市（福田区）","city_code":"4403","region":"华南","pilot_type":"QFLP","policy_title":"福田区产业发展专项资金：金融业-外商投资试点支持","policy_doc_no":"","issuing_authority":"深圳市福田区企业服务平台","issue_date":"2026-01-07","effective_date":"2026-02-01","expiry_date":"2026-03-15","policy_status":"现行有效","quota_original_value":100,"quota_original_currency":"CNY","quota_usd_100m":14.9249,"quota_cny_100m":100.0,"fx_rate":6.7002,"fx_date":"2026-12-29","quota_type":"未披露","quota_scope_note":"对获批QFLP试点资格企业依条件给予100万元一次性财政支持（申报期2026-02-01至03-15），属财政奖励非试点额度，不计入额度合计","is_aggregatable":0,"min_fund_size":"","investor_threshold":"2023年1月1日以来经深圳市地方金融管理局批复的QFLP试点企业","investment_scope":"","source_id":"SRC-20261230-0009","source_url":"https://qfzx.szft.gov.cn/sys/project/declaration/page/detial?id=202601071040315219194200064","source_name":"金融业-外商投资试点支持（QFLP一次性支持100万元）","verification_status":"已核验","is_demo_data":0,"data_quality_flag":"","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"record_id":"POL-3100-QFLP-2026002","city_name":"上海市（黄浦区）","city_code":"3100","region":"华东","pilot_type":"QFLP","policy_title":"黄浦区关于推动金融服务业高质量发展的实施办法（2026修订）","policy_doc_no":"黄投促办规〔2026〕1号","issuing_authority":"上海市黄浦区投资促进办公室、黄浦区发展和改革委员会","issue_date":"2026-09-30","effective_date":"2026-10-30","expiry_date":"2027-12-31","policy_status":"现行有效","quota_original_value":300,"quota_original_currency":"CNY","quota_usd_100m":44.7748,"quota_cny_100m":300.0,"fx_rate":6.7002,"fx_date":"2026-12-29","quota_type":"未披露","quota_scope_note":"支持QFLP、QDLP试点企业，给予不超过300万元支持，属区级财政支持非试点额度，不计入额度合计","is_aggregatable":0,"min_fund_size":"","investor_threshold":"","investment_scope":"QFLP投向符合国家导向产业；QDLP投向优质前沿产业和项目","source_id":"SRC-20261230-0010","source_url":"https://www.shanghai.gov.cn/zhengce/detail?businessId=9e94a38c-55ce-4798-b9cb-6101c541f380&siteId=0071","source_name":"黄浦区关于推动金融服务业高质量发展的实施办法（黄投促办规〔2026〕1号）","verification_status":"已核验","is_demo_data":0,"data_quality_flag":"","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"record_id":"POL-3100-QDLP-2022001","city_name":"上海市（临港新片区）","city_code":"3100","region":"华东","pilot_type":"QDLP","policy_title":"临港新片区开展跨境贸易投资高水平开放外汇管理改革试点实施细则（QDLP部分）","policy_doc_no":"汇发〔2021〕35号配套细则","issuing_authority":"国家外汇管理局上海市分局","issue_date":"2022-01-29","effective_date":"2022-01-29","expiry_date":"","policy_status":"现行有效","quota_original_value":null,"quota_original_currency":null,"quota_usd_100m":"","quota_cny_100m":"","fx_rate":"","fx_date":"","quota_type":"未披露","quota_scope_note":"试点基金管理企业发起的所有试点基金对外投资资金净汇出之和不得超过其获得的投资额度；对外投资额度实行余额管理；可开展符合国家政策规定的对外股权、债权投资","is_aggregatable":0,"min_fund_size":"","investor_threshold":"","investment_scope":"对外股权、债权投资","source_id":"SRC-20261230-0013","source_url":"http://m.safe.gov.cn/big5/big5/www.safe.gov.cn/shanghai/file/file/20220129/fba76b6836cd4014ada0c7c7c5aacc2c.pdf","source_name":"中国(上海)自贸区临港新片区跨境贸易投资高水平开放外汇管理改革试点实施细则","verification_status":"已核验","is_demo_data":0,"data_quality_flag":"","record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"}],"cases":[{"case_id":"CASE-20260326-1101-0001","case_name":"北京安博股权投资基金落地西城区（2026年北京首只QFLP）","case_type":"基金备案","pilot_type":"QFLP","city_name":"北京市","city_code":"1101","district":"西城区","fund_name":"北京安博股权投资基金","fund_size_original_value":20,"fund_size_original_currency":"CNY","fund_size_usd_100m":2.985,"fund_size_cny_100m":20.0,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-04-15","landing_date":"2026-03-26","stage":"协会备案","industry_focus":"物流基础设施","policy_ref_id":"","is_key_case":1,"summary":"由安博(Prologis)发起，2026年3月26日完成中基协备案，QFLP试点额度20亿元；2025年3月安博(北京)私募基金管理有限公司成立并完成管理人登记；从启动注册到备案用时40个工作日。基金重点投向中国优质物流基础设施。","dedup_key":"a5fe4c13b4e6e9b27133443f728d921c","source_id":"SRC-20261230-0014","source_url":"https://peking.bjd.com.cn/content/s69c73d92e4b0687a28932c23.html","source_name":"外资加仓!2026年北京市首只QFLP基金落地西城","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20260201-6100-0001","case_name":"陕西力拓信新科创基金落地西咸新区（陕西第3只QFLP）","case_type":"基金设立","pilot_type":"QFLP","city_name":"陕西自贸试验区（西安）","city_code":"6100","district":"西咸新区空港新城","fund_name":"陕西力拓信新科创基金","fund_size_original_value":0.25,"fund_size_original_currency":"USD","fund_size_usd_100m":0.25,"fund_size_cny_100m":1.675,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-05-01","landing_date":"2026-02-01","stage":"已投资","industry_focus":"新能源与新材料","policy_ref_id":"POL-6100-QFLP-2026001","is_key_case":1,"summary":"由力拓集团与中信投资控股联合设立，2026年2月完成设立，外资总规模2500万美元，首批资金已到账。采用联接基金架构，投向中信私募基金管理有限公司管理、陕投集团等产业方合作的下层主基金，主要投向矿业技术、数字化与自动化、新能源、资源循环领域科创企业。","dedup_key":"e9902ded7ab6867fa8cc711d57917fdd","source_id":"SRC-20261230-0016","source_url":"https://m.jiemian.com/article/14493072.html","source_name":"陕西力拓信新科创基金首批资金到账","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20260314-3100-0001","case_name":"新加坡丰隆星河5亿元QFLP注资上海科创中心股权投资基金","case_type":"首笔投资","pilot_type":"QFLP","city_name":"上海市","city_code":"3100","district":"","fund_name":"上海丰隆星河创业投资合伙企业(有限合伙)","fund_size_original_value":5,"fund_size_original_currency":"CNY","fund_size_usd_100m":0.7462,"fund_size_cny_100m":5.0,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-03-17","landing_date":"2026-03-14","stage":"已投资","industry_focus":"新一代信息技术","policy_ref_id":"POL-3100-QFLP-2023001","is_key_case":1,"summary":"新加坡丰隆星河私人有限公司(Hong Leong Star River Pte. Ltd.)通过设立5亿元规模QFLP基金，向上海科创中心股权投资基金（上海科创三期基金）注资5亿元人民币，由新加坡丰隆集团执行主席郭令明推动，重点投向集成电路、生物医药、人工智能等赛道。","dedup_key":"db34d4a885785c335b0e46e081f8df33","source_id":"SRC-20261230-0020","source_url":"https://www.gzw.sh.gov.cn/shgzw_zxzx_xxjb/20261201/ab5b1a20f86b49c1b32441cacc06bde9.html","source_name":"上海国资 第23期（上海丰隆星河QFLP基金落地）","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20260904-3205-0001","case_name":"新宏睿QFLP产业基金签约落地苏州狮山商务创新区","case_type":"基金签约","pilot_type":"QFLP","city_name":"苏州市","city_code":"3205","district":"狮山商务创新区","fund_name":"新宏睿QFLP产业基金","fund_size_original_value":1,"fund_size_original_currency":"USD","fund_size_usd_100m":1.0,"fund_size_cny_100m":6.7002,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-09-04","landing_date":"","stage":"签约","industry_focus":"高端装备制造","policy_ref_id":"","is_key_case":0,"summary":"管理人新宏睿投资管理公司总部位于英国伦敦，在英国金融行为监管局注册。基金目标规模超1亿美元（此处按1亿美元下限录入，原文为“超1亿美元”），聚焦人工智能基础设施、智能机器人、半导体、汽车照明等领域拟上市企业。","dedup_key":"bdcad7bb50abecf9e6407b7b0438e385","source_id":"SRC-20261230-0022","source_url":"https://www.snd.gov.cn/hqqrmzf/zwxw/202609/1320be18114f46c2a861e9a69f39d12f.shtml","source_name":"开工、开业、签约……狮山勾勒产业升级新图景（新宏睿QFLP基金签约）","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20261216-1200-0001","case_name":"天津拾象投资合伙企业(有限合伙)落地东疆综保区","case_type":"基金设立","pilot_type":"QFLP","city_name":"天津市","city_code":"1200","district":"东疆综保区","fund_name":"天津拾象投资合伙企业(有限合伙)","fund_size_original_value":15.1,"fund_size_original_currency":"CNY","fund_size_usd_100m":2.2537,"fund_size_cny_100m":15.1,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-12-16","landing_date":"","stage":"已投资","industry_focus":"新一代信息技术","policy_ref_id":"POL-1200-QFLP-2025001","is_key_case":1,"summary":"认缴15.1亿元并已全额实缴，重点投向人工智能大模型领域。境外资本来源地拓展至英国、中国香港及开曼群岛等国家和地区。","dedup_key":"117c24696a4dffacafe81e3f8ae61290","source_id":"SRC-20261230-0011","source_url":"https://www.teda.gov.cn/contents/636/118751.html","source_name":"自贸金融创新政策赋能 优质外资基金项目加速落地滨海新区","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20261216-1200-0002","case_name":"天津砺思星域投资合伙企业(有限合伙)落地天津港保税区","case_type":"基金设立","pilot_type":"QFLP","city_name":"天津市","city_code":"1200","district":"天津港保税区","fund_name":"天津砺思星域投资合伙企业(有限合伙)","fund_size_original_value":50,"fund_size_original_currency":"CNY","fund_size_usd_100m":7.4625,"fund_size_cny_100m":50.0,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-12-16","landing_date":"","stage":"工商登记","industry_focus":"高端装备制造","policy_ref_id":"POL-1200-QFLP-2025001","is_key_case":1,"summary":"认缴50亿元，重点投向高科技领域。","dedup_key":"fdd66ce28b870b5861cafe404ab467e7","source_id":"SRC-20261230-0011","source_url":"https://www.teda.gov.cn/contents/636/118751.html","source_name":"自贸金融创新政策赋能 优质外资基金项目加速落地滨海新区","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20261216-1200-0003","case_name":"天津赤道绿洲投资合伙企业(有限合伙)落地东疆综保区","case_type":"基金设立","pilot_type":"QFLP","city_name":"天津市","city_code":"1200","district":"东疆综保区","fund_name":"天津赤道绿洲投资合伙企业(有限合伙)","fund_size_original_value":0.15,"fund_size_original_currency":"USD","fund_size_usd_100m":0.15,"fund_size_cny_100m":1.005,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-12-16","landing_date":"","stage":"工商登记","industry_focus":"高端装备制造","policy_ref_id":"POL-1200-QFLP-2025001","is_key_case":0,"summary":"认缴1500万美元，聚焦航运产业、现代航运服务和海洋科技，服务港产城融合发展。","dedup_key":"093991edac6dd17a5db807d04ea8859c","source_id":"SRC-20261230-0011","source_url":"https://www.teda.gov.cn/contents/636/118751.html","source_name":"自贸金融创新政策赋能 优质外资基金项目加速落地滨海新区","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20261216-1200-0004","case_name":"天津飞启股权投资合伙企业(有限合伙)落地滨海高新区","case_type":"基金设立","pilot_type":"QFLP","city_name":"天津市","city_code":"1200","district":"滨海高新区","fund_name":"天津飞启股权投资合伙企业(有限合伙)","fund_size_original_value":3,"fund_size_original_currency":"CNY","fund_size_usd_100m":0.4477,"fund_size_cny_100m":3.0,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-12-16","landing_date":"","stage":"工商登记","industry_focus":"新一代信息技术","policy_ref_id":"POL-1200-QFLP-2025001","is_key_case":0,"summary":"认缴超3亿元（按3亿元下限录入），聚焦人工智能、自动驾驶、芯片等核心领域。","dedup_key":"788cf0a0d788112f641ea68998eff612","source_id":"SRC-20261230-0011","source_url":"https://www.teda.gov.cn/contents/636/118751.html","source_name":"自贸金融创新政策赋能 优质外资基金项目加速落地滨海新区","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20261216-1200-0005","case_name":"天津钲灿投资合伙企业(有限合伙)落地滨海高新区","case_type":"基金设立","pilot_type":"QFLP","city_name":"天津市","city_code":"1200","district":"滨海高新区","fund_name":"天津钲灿投资合伙企业(有限合伙)","fund_size_original_value":3,"fund_size_original_currency":"CNY","fund_size_usd_100m":0.4477,"fund_size_cny_100m":3.0,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-12-16","landing_date":"","stage":"工商登记","industry_focus":"生物医药","policy_ref_id":"POL-1200-QFLP-2025001","is_key_case":0,"summary":"认缴超3亿元（按3亿元下限录入），投向硬科技、医疗健康、消费及企业服务。","dedup_key":"02b92266d77387ec8a17eac3c51cd2ff","source_id":"SRC-20261230-0011","source_url":"https://www.teda.gov.cn/contents/636/118751.html","source_name":"自贸金融创新政策赋能 优质外资基金项目加速落地滨海新区","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20260918-3100-0001","case_name":"贝莱德基金获批QDII资格（首家新设外资公募）","case_type":"试点资格获批","pilot_type":"QDII","city_name":"上海市","city_code":"3100","district":"","fund_name":"贝莱德基金管理有限公司（QDII资格）","fund_size_original_value":null,"fund_size_original_currency":null,"fund_size_usd_100m":"","fund_size_cny_100m":"","fx_rate":"","fx_date":"","announced_date":"2026-09-24","landing_date":"2026-09-18","stage":"协会备案","industry_focus":"金融","policy_ref_id":"","is_key_case":1,"summary":"2026年9月18日贝莱德基金获批QDII资格，成为首家获批该资格的新设外资公募；此前贝莱德海外投资基金管理(上海)有限公司为上海QDLP试点机构。额度由国家外汇管理局按机构核准。","dedup_key":"c249d21abcc2731a57bf0b9836aa3535","source_id":"SRC-20261230-0024","source_url":"https://funds.hexun.com/2026-09-24/225056673.html","source_name":"一只债基、一张牌照、一场策略会 贝莱德公募迎来三线重构","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20260617-3100-0001","case_name":"汇丰中国落地首单QDLP基金托管业务","case_type":"其他","pilot_type":"QDLP","city_name":"上海市","city_code":"3100","district":"","fund_name":"国内某基金公司发行的QDLP产品（未披露名称）","fund_size_original_value":null,"fund_size_original_currency":null,"fund_size_usd_100m":"","fund_size_cny_100m":"","fx_rate":"","fx_date":"","announced_date":"2026-06-17","landing_date":"2026-06-17","stage":"已投资","industry_focus":"金融","policy_ref_id":"POL-3100-QDLP-2022001","is_key_case":0,"summary":"汇丰银行(中国)有限公司为国内一基金公司发行的QDLP产品提供托管服务，成为首家落地QDLP基金托管业务的外资银行。发行机构与产品规模未公开披露。","dedup_key":"b3ccc9d62757e52f8d33cee92d93b8ec","source_id":"SRC-20261230-0023","source_url":"https://www.stcn.com/article/search.html?keyword=%E6%B1%87%E4%B8%B0%E4%B8%AD%E5%9B%BD&search_type=news&sorter=time&uncertainty=1","source_name":"汇丰中国落地首单QDLP托管业务","verification_status":"待核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20260327-4301-0001","case_name":"长沙蓝海启航壹号投资合伙企业落地长沙经开区（湖南全省首个QFLP）","case_type":"基金设立","pilot_type":"QFLP","city_name":"长沙市","city_code":"4301","district":"长沙经开区","fund_name":"长沙蓝海启航壹号投资合伙企业(有限合伙)","fund_size_original_value":0.5,"fund_size_original_currency":"CNY","fund_size_usd_100m":0.0746,"fund_size_cny_100m":0.5,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-03-28","landing_date":"2026-03-27","stage":"工商登记","industry_focus":"新能源与新材料","policy_ref_id":"","is_key_case":0,"summary":"《湖南省外商投资股权投资类企业管理办法》出台后全省首个QFLP项目，注册资本5000万元人民币，由湖南蓝海私募基金管理有限公司作为普通合伙人发起，专项投资于园区内某新材料生产企业（企业名称未公开披露）。","dedup_key":"dcf9f3d5a94579b30da939455905a9cf","source_id":"SRC-20261230-0018","source_url":"https://cswbbsg.icswb.com/h/103024/20260328/971393.html","source_name":"全省首个QFLP项目落地长沙经开区","verification_status":"待核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20260717-3202-0001","case_name":"科勒资本无锡7亿元QFLP项目签约落地无锡高新区","case_type":"基金签约","pilot_type":"QFLP","city_name":"无锡市","city_code":"3202","district":"无锡高新区","fund_name":"科勒资本无锡QFLP项目","fund_size_original_value":7,"fund_size_original_currency":"CNY","fund_size_usd_100m":1.0447,"fund_size_cny_100m":7.0,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-07-18","landing_date":"2026-07-17","stage":"签约","industry_focus":"企业服务","policy_ref_id":"","is_key_case":0,"summary":"2026年7月17日签约。另据同篇报道，科勒资本在无锡高新区设立无锡科勒一期人民币S基金，认缴规模约12亿元（已全额实缴），尚贤湖数字经济母基金实缴2亿元为基石LP，主要投向私募股权基金二手份额或投资项目组合。","dedup_key":"204a1eb6fd53409b44a5282988817298","source_id":"SRC-20261230-0019","source_url":"http://www.chinahightech.com/yuanqu/2026-07/18/content_549496.html","source_name":"科勒资本无锡7亿元QFLP项目签约落地无锡高新区","verification_status":"待核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"},{"case_id":"CASE-20260601-3304-0001","case_name":"信嘉(嘉兴)股权投资基金收购广西东兴熠阳新能源光伏资产","case_type":"首笔投资","pilot_type":"QFLP","city_name":"嘉兴市","city_code":"3304","district":"嘉兴国家高新区","fund_name":"信嘉(嘉兴)股权投资基金","fund_size_original_value":7,"fund_size_original_currency":"CNY","fund_size_usd_100m":1.0447,"fund_size_cny_100m":7.0,"fx_rate":6.7002,"fx_date":"2026-12-29","announced_date":"2026-06-01","landing_date":"","stage":"已投资","industry_focus":"新能源与新材料","policy_ref_id":"","is_key_case":0,"summary":"嘉兴国家高新区首只QFLP试点基金，首轮募资7亿元人民币，其中外资出资2.2亿元，由中信私募基金管理有限公司担任管理人；下设项目公司完成对广西东兴市熠阳新能源有限公司的股权收购并接收百兆瓦级集中式光伏资产。","dedup_key":"0f8096e54ec28caf07930a2fcf4aa303","source_id":"SRC-20261230-0025","source_url":"https://m.toutiao.com/article/7712024548485235200","source_name":"嘉兴高新集团首只QFLP基金开始“发电”","verification_status":"待核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00"}],"entities":[{"detail_id":"ENT-CASE-20260326-1101-0001-GP管理人-001","case_id":"CASE-20260326-1101-0001","entity_name":"安博(北京)私募基金管理有限公司","entity_name_alias":"","role":"GP管理人","entity_type":"外商投资企业","registered_city":"北京市","country_region":"中国内地","industry_level1":"金融","industry_level2":"","commitment_original_value":"","commitment_currency":"","commitment_usd_100m":"","commitment_cny_100m":"","commit_basis":"","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":0,"unified_social_credit_code":"","dedup_key":"1cff57987b25cf87caf3a595e32e50f0","source_id":"SRC-20261230-0014","source_url":"https://peking.bjd.com.cn/content/s69c73d92e4b0687a28932c23.html","source_name":"外资加仓!2026年北京市首只QFLP基金落地西城","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"2025年3月成立，注册资本1亿元，同月完成中基协私募基金管理人登记"},{"detail_id":"ENT-CASE-20260326-1101-0001-LP-002","case_id":"CASE-20260326-1101-0001","entity_name":"安博(Prologis)","entity_name_alias":"","role":"LP","entity_type":"境外机构","registered_city":"境外","country_region":"境外","industry_level1":"金融","industry_level2":"","commitment_original_value":"","commitment_currency":"","commitment_usd_100m":"","commitment_cny_100m":"","commit_basis":"","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":1,"unified_social_credit_code":"","dedup_key":"919cea71bd2ad884a751707695a943c2","source_id":"SRC-20261230-0015","source_url":"https://news.qq.com/rain/a/20260417A0863000","source_name":"“两区”建设加速推进:多个“首次”助力企业创新发展","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"全球物流基础设施投资管理平台，基金发起方"},{"detail_id":"ENT-CASE-20260201-6100-0001-LP-003","case_id":"CASE-20260201-6100-0001","entity_name":"力拓集团(Rio Tinto)","entity_name_alias":"","role":"LP","entity_type":"境外机构","registered_city":"境外","country_region":"境外","industry_level1":"新能源与新材料","industry_level2":"","commitment_original_value":"","commitment_currency":"","commitment_usd_100m":"","commitment_cny_100m":"","commit_basis":"","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":1,"unified_social_credit_code":"","dedup_key":"9e67802d5823fe5d51f723d68f8f0a68","source_id":"SRC-20261230-0016","source_url":"https://m.jiemian.com/article/14493072.html","source_name":"陕西力拓信新科创基金首批资金到账","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"全球矿业企业，基金出资方之一，提供产业技术视角"},{"detail_id":"ENT-CASE-20260201-6100-0001-LP-004","case_id":"CASE-20260201-6100-0001","entity_name":"中信投资控股","entity_name_alias":"","role":"LP","entity_type":"国有企业","registered_city":"北京市","country_region":"中国内地","industry_level1":"金融","industry_level2":"","commitment_original_value":"","commitment_currency":"","commitment_usd_100m":"","commitment_cny_100m":"","commit_basis":"","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":0,"unified_social_credit_code":"","dedup_key":"ee4d333cce74ddb31f22564ddf97833b","source_id":"SRC-20261230-0016","source_url":"https://m.jiemian.com/article/14493072.html","source_name":"陕西力拓信新科创基金首批资金到账","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"中信集团战略投资平台，与力拓集团联合设立基金"},{"detail_id":"ENT-CASE-20260201-6100-0001-GP管理人-005","case_id":"CASE-20260201-6100-0001","entity_name":"中信私募基金管理有限公司","entity_name_alias":"","role":"GP管理人","entity_type":"国有企业","registered_city":"北京市","country_region":"中国内地","industry_level1":"金融","industry_level2":"","commitment_original_value":"","commitment_currency":"","commitment_usd_100m":"","commitment_cny_100m":"","commit_basis":"","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":0,"unified_social_credit_code":"","dedup_key":"e2769e3a7094ad8dccdca548776b3413","source_id":"SRC-20261230-0016","source_url":"https://m.jiemian.com/article/14493072.html","source_name":"陕西力拓信新科创基金首批资金到账","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"下层主基金管理人"},{"detail_id":"ENT-CASE-20260201-6100-0001-LP-006","case_id":"CASE-20260201-6100-0001","entity_name":"陕投集团","entity_name_alias":"","role":"LP","entity_type":"国有企业","registered_city":"陕西自贸试验区（西安）","country_region":"中国内地","industry_level1":"金融","industry_level2":"","commitment_original_value":"","commitment_currency":"","commitment_usd_100m":"","commitment_cny_100m":"","commit_basis":"","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":0,"unified_social_credit_code":"","dedup_key":"c754c32603ecefab6c5cc67d67156257","source_id":"SRC-20261230-0016","source_url":"https://m.jiemian.com/article/14493072.html","source_name":"陕西力拓信新科创基金首批资金到账","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"下层主基金产业合作方"},{"detail_id":"ENT-CASE-20260314-3100-0001-LP-007","case_id":"CASE-20260314-3100-0001","entity_name":"新加坡丰隆星河私人有限公司(Hong Leong Star River Pte. Ltd.)","entity_name_alias":"","role":"LP","entity_type":"境外机构","registered_city":"境外","country_region":"境外","industry_level1":"金融","industry_level2":"","commitment_original_value":5,"commitment_currency":"CNY","commitment_usd_100m":0.7462,"commitment_cny_100m":5.0,"commit_basis":"认缴出资额","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":1,"unified_social_credit_code":"","dedup_key":"c6843bc0f798f79cfc7f61592f1bd879","source_id":"SRC-20261230-0020","source_url":"https://www.gzw.sh.gov.cn/shgzw_zxzx_xxjb/20261201/ab5b1a20f86b49c1b32441cacc06bde9.html","source_name":"上海国资 第23期（上海丰隆星河QFLP基金落地）","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"由新加坡丰隆集团执行主席郭令明推动，设立5亿元QFLP基金"},{"detail_id":"ENT-CASE-20260314-3100-0001-被投企业-008","case_id":"CASE-20260314-3100-0001","entity_name":"上海科创中心股权投资基金","entity_name_alias":"","role":"被投企业","entity_type":"政府引导基金","registered_city":"上海市","country_region":"中国内地","industry_level1":"金融","industry_level2":"","commitment_original_value":5,"commitment_currency":"CNY","commitment_usd_100m":0.7462,"commitment_cny_100m":5.0,"commit_basis":"投资金额","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":0,"unified_social_credit_code":"","dedup_key":"e306c33125356b7615a38b3d823a08c3","source_id":"SRC-20261230-0021","source_url":"https://gov.sohu.com/a/997576223_120933031","source_name":"外资加码上海科创:新加坡丰隆星河5亿元QFLP基金落地","verification_status":"待核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"上海国际集团旗下上海科创基金管理，上海科创三期基金投向集成电路/生物医药/AI"},{"detail_id":"ENT-CASE-20260904-3205-0001-GP管理人-009","case_id":"CASE-20260904-3205-0001","entity_name":"新宏睿投资管理公司","entity_name_alias":"","role":"GP管理人","entity_type":"境外机构","registered_city":"境外","country_region":"英国","industry_level1":"金融","industry_level2":"","commitment_original_value":"","commitment_currency":"","commitment_usd_100m":"","commitment_cny_100m":"","commit_basis":"","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":1,"unified_social_credit_code":"","dedup_key":"dacf4ae4f8441cb1c375ec0a6bbe9698","source_id":"SRC-20261230-0022","source_url":"https://www.snd.gov.cn/hqqrmzf/zwxw/202609/1320be18114f46c2a861e9a69f39d12f.shtml","source_name":"开工、开业、签约……狮山勾勒产业升级新图景（新宏睿QFLP基金签约）","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"总部位于英国伦敦，在英国金融行为监管局注册"},{"detail_id":"ENT-CASE-20260717-3202-0001-GP管理人-010","case_id":"CASE-20260717-3202-0001","entity_name":"科勒资本(Coller Capital)","entity_name_alias":"","role":"GP管理人","entity_type":"境外机构","registered_city":"境外","country_region":"境外","industry_level1":"金融","industry_level2":"","commitment_original_value":7,"commitment_currency":"CNY","commitment_usd_100m":1.0447,"commitment_cny_100m":7.0,"commit_basis":"目标规模","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":1,"unified_social_credit_code":"","dedup_key":"c32aab0bb52623b4521ce06b8e944fa3","source_id":"SRC-20261230-0019","source_url":"http://www.chinahightech.com/yuanqu/2026-07/18/content_549496.html","source_name":"科勒资本无锡7亿元QFLP项目签约落地无锡高新区","verification_status":"待核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"全球S基金市场机构，2026年1月与EQT签约将于Q3加入EQT"},{"detail_id":"ENT-CASE-20260717-3202-0001-基石LP-011","case_id":"CASE-20260717-3202-0001","entity_name":"尚贤湖数字经济母基金","entity_name_alias":"","role":"基石LP","entity_type":"政府引导基金","registered_city":"无锡市","country_region":"中国内地","industry_level1":"金融","industry_level2":"","commitment_original_value":2,"commitment_currency":"CNY","commitment_usd_100m":0.2985,"commitment_cny_100m":2.0,"commit_basis":"实缴出资额","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":0,"unified_social_credit_code":"","dedup_key":"b64486e2f18c8bcba0c2368b947ffc0e","source_id":"SRC-20261230-0019","source_url":"http://www.chinahightech.com/yuanqu/2026-07/18/content_549496.html","source_name":"科勒资本无锡7亿元QFLP项目签约落地无锡高新区","verification_status":"待核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"未来科创公司旗下，为无锡科勒一期人民币S基金基石LP（实缴2亿元）"},{"detail_id":"ENT-CASE-20260601-3304-0001-GP管理人-012","case_id":"CASE-20260601-3304-0001","entity_name":"中信私募基金管理有限公司","entity_name_alias":"","role":"GP管理人","entity_type":"国有企业","registered_city":"北京市","country_region":"中国内地","industry_level1":"金融","industry_level2":"","commitment_original_value":2.2,"commitment_currency":"CNY","commitment_usd_100m":0.3283,"commitment_cny_100m":2.2,"commit_basis":"外资出资额","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":0,"unified_social_credit_code":"","dedup_key":"2bdf571fc29d541d6c4f20306e4da9df","source_id":"SRC-20261230-0025","source_url":"https://m.toutiao.com/article/7712024548485235200","source_name":"嘉兴高新集团首只QFLP基金开始“发电”","verification_status":"待核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"信嘉基金首轮募资7亿元，其中外资出资2.2亿元"},{"detail_id":"ENT-CASE-20260601-3304-0001-被投企业-013","case_id":"CASE-20260601-3304-0001","entity_name":"广西东兴市熠阳新能源有限公司","entity_name_alias":"","role":"被投企业","entity_type":"内资企业","registered_city":"东兴市","country_region":"中国内地","industry_level1":"新能源与新材料","industry_level2":"","commitment_original_value":"","commitment_currency":"","commitment_usd_100m":"","commitment_cny_100m":"","commit_basis":"","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":0,"unified_social_credit_code":"","dedup_key":"0e7b59730409926798c5d125ea4dc48a","source_id":"SRC-20261230-0025","source_url":"https://m.toutiao.com/article/7712024548485235200","source_name":"嘉兴高新集团首只QFLP基金开始“发电”","verification_status":"待核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"信嘉基金下设项目公司对其实施股权收购，百兆瓦级渔光互补光伏项目"},{"detail_id":"ENT-CASE-20260327-4301-0001-GP管理人-014","case_id":"CASE-20260327-4301-0001","entity_name":"湖南蓝海私募基金管理有限公司","entity_name_alias":"","role":"GP管理人","entity_type":"内资企业","registered_city":"长沙市","country_region":"中国内地","industry_level1":"金融","industry_level2":"","commitment_original_value":"","commitment_currency":"","commitment_usd_100m":"","commitment_cny_100m":"","commit_basis":"","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":0,"unified_social_credit_code":"","dedup_key":"285f116754846d37233349ac4a924c6f","source_id":"SRC-20261230-0018","source_url":"https://cswbbsg.icswb.com/h/103024/20260328/971393.html","source_name":"全省首个QFLP项目落地长沙经开区","verification_status":"待核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"长沙蓝海启航壹号普通合伙人"},{"detail_id":"ENT-CASE-20260617-3100-0001-托管人-015","case_id":"CASE-20260617-3100-0001","entity_name":"汇丰银行(中国)有限公司","entity_name_alias":"","role":"托管人","entity_type":"金融机构","registered_city":"上海市","country_region":"中国内地","industry_level1":"金融","industry_level2":"","commitment_original_value":"","commitment_currency":"","commitment_usd_100m":"","commitment_cny_100m":"","commit_basis":"","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":0,"unified_social_credit_code":"","dedup_key":"07022b89a854169998463e3b9294d939","source_id":"SRC-20261230-0023","source_url":"https://www.stcn.com/article/search.html?keyword=%E6%B1%87%E4%B8%B0%E4%B8%AD%E5%9B%BD&search_type=news&sorter=time&uncertainty=1","source_name":"汇丰中国落地首单QDLP托管业务","verification_status":"待核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"首家落地QDLP基金托管业务的外资银行"},{"detail_id":"ENT-CASE-20260918-3100-0001-QDII机构-016","case_id":"CASE-20260918-3100-0001","entity_name":"贝莱德基金管理有限公司","entity_name_alias":"","role":"QDII机构","entity_type":"外商投资企业","registered_city":"上海市","country_region":"中国内地","industry_level1":"金融","industry_level2":"","commitment_original_value":"","commitment_currency":"","commitment_usd_100m":"","commitment_cny_100m":"","commit_basis":"","equity_ratio":"","qdii_quota_usd_100m":"","qdii_quota_date":"","is_foreign":0,"unified_social_credit_code":"","dedup_key":"3b430afa97984955b8ee957718259b23","source_id":"SRC-20261230-0024","source_url":"https://funds.hexun.com/2026-09-24/225056673.html","source_name":"一只债基、一张牌照、一场策略会 贝莱德公募迎来三线重构","verification_status":"已核验","is_demo_data":0,"record_status":"正常","batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00","updated_at":"2026-12-30 08:45:00","note":"2026年9月18日获批QDII资格，首家新设外资公募"}],"changes":[{"change_id":"QCH-20260828-0001","policy_record_id":"POL-3100-QDII-2026001","city_code":"全国","pilot_type":"QDII","change_type":"额度上调","before_usd_100m":1761.69,"after_usd_100m":1830.09,"delta_usd_100m":68.4,"change_pct":3.88,"delta_cny_100m":458.2937,"change_reason":"国家外汇管理局2026年8月28日更新QDII投资额度审批情况表：196家机构累计获批1830.09亿美元，较3月末1761.69亿美元新增68.4亿美元，其中53家证券基金类机构合计新增37.2亿美元。（全国机构额度，不并入城市政策额度合计）","announcement_date":"2026-08-28","source_id":"SRC-20261230-0005","source_url":"https://wap.eastmoney.com/a/202608303859472287.html","source_name":"QDII额度再扩容!53家证券基金机构合计新增37.2亿美元","verification_status":"已核验","is_demo_data":0,"batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00"},{"change_id":"QCH-20260630-0002","policy_record_id":"POL-4502-QFLP-2026001","city_code":"4502","pilot_type":"QFLP","change_type":"新增试点","before_usd_100m":"","after_usd_100m":"","delta_usd_100m":0,"change_pct":"","delta_cny_100m":0,"change_reason":"柳州市印发《合格境外有限合伙人试点办法》（柳商规〔2026〕2号），2026年7月10日起施行，有效期三年；未披露试点总额度","announcement_date":"2026-06-30","source_id":"SRC-20261230-0003","source_url":"http://swj.liuzhou.gov.cn/zwgk/fdzdgknr/zcwj/sbjswzcfg/202607/t20260716_3773838.shtml","source_name":"柳州市合格境外有限合伙人试点办法（柳商规〔2026〕2号）","verification_status":"已核验","is_demo_data":0,"batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00"},{"change_id":"QCH-20260408-0003","policy_record_id":"POL-6100-QFLP-2026001","city_code":"6100","pilot_type":"QFLP","change_type":"新增试点","before_usd_100m":"","after_usd_100m":"","delta_usd_100m":0,"change_pct":"","delta_cny_100m":0,"change_reason":"陕西自贸试验区印发QFLP试点办法（陕金办发〔2026〕35号），扩大QFLP试点范围，额度由联合会商逐家明确","announcement_date":"2026-04-08","source_id":"SRC-20261230-0002","source_url":"https://fsa.shaanxi.gov.cn/sy/tzgg/202604/t20260410_3628924.html","source_name":"陕西自贸试验区开展合格境外有限合伙人(QFLP)试点办法（陕金办发〔2026〕35号）","verification_status":"已核验","is_demo_data":0,"batch_id":"BATCH-20261230-0300","created_at":"2026-12-30 08:45:00"}],"logs":[{"batch_id":"BATCH-20261230-0300","run_date":"2026-12-30","scheduled_at":"2026-12-30 03:00:00","start_at":"2026-12-30 08:40:00","end_at":"2026-12-30 08:45:00","trigger_type":"手动触发","run_status":"成功","cities_scanned":12,"policies_added":12,"policies_updated":0,"cases_added":14,"cases_updated":0,"entities_added":16,"entities_updated":0,"records_flagged_pending":12,"quota_change_count":3,"source_success_count":29,"source_fail_count":0,"fx_rate_usd_cny":6.7002,"fx_rate_date":"2026-12-29","duration_seconds":300,"alert_level":"正常","error_summary":"首次基线建库（手动执行）；自明日起 03:00 由定时任务自动更新。","operator":"baseline@manual","is_baseline":1,"created_at":"2026-12-30 08:45:00"}],"distributions":[],"metrics":[{"metric_id":"M-001","metric_name":"试点城市覆盖数","metric_code":"pilot_city_count","category":"覆盖与政策","definition":"至少有一条现行有效且已核验政策的城市数","formula":"COUNT(DISTINCT city_code)","source_tables":"T01","update_frequency":"每日03:00","display_unit":"个","default_currency":"CNY","chart_type":"KPI卡","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-002","metric_name":"有效政策文件数","metric_code":"active_policy_count","category":"覆盖与政策","definition":"现行有效的政策文件版本数","formula":"COUNT(DISTINCT record_id)","source_tables":"T01","update_frequency":"每日03:00","display_unit":"条","default_currency":"无","chart_type":"KPI卡","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-003","metric_name":"政策额度合计（可加总口径）","metric_code":"total_aggregatable_quota_cny_100m","category":"额度与规模","definition":"仅总额度/试点总额度、现行有效、已核验、可加总=1的城市额度合计","formula":"SUM(quota_cny_100m) WHERE is_aggregatable=1","source_tables":"T01","update_frequency":"每日03:00","display_unit":"亿元","default_currency":"CNY","chart_type":"KPI卡+横向条形图","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-004","metric_name":"本月额度净变动","metric_code":"quota_net_change_cny_100m","category":"额度与规模","definition":"本月已核验额度上调与下调净额，正红负绿","formula":"SUM(delta_cny_100m)","source_tables":"T08","update_frequency":"每日03:00","display_unit":"亿元","default_currency":"CNY","chart_type":"瀑布图","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-005","metric_name":"当月新增落地案例数","metric_code":"cases_added_mtd","category":"案例与活跃度","definition":"按披露日期落在本月的已核验案例数","formula":"COUNT(DISTINCT case_id)","source_tables":"T02","update_frequency":"每日03:00","display_unit":"个","default_currency":"无","chart_type":"月度柱状图","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-006","metric_name":"累计落地案例数","metric_code":"cases_total","category":"案例与活跃度","definition":"截至数据日的全部已核验正常案例数","formula":"COUNT(DISTINCT case_id)","source_tables":"T02","update_frequency":"每日03:00","display_unit":"个","default_currency":"无","chart_type":"KPI卡","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-007","metric_name":"已披露基金规模合计","metric_code":"disclosed_fund_size_cny_100m","category":"案例与活跃度","definition":"仅统计原文披露了规模的案例，脚注未披露条数","formula":"SUM(fund_size_cny_100m)","source_tables":"T02","update_frequency":"每日03:00","display_unit":"亿元","default_currency":"CNY","chart_type":"KPI卡","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-008","metric_name":"活跃GP数","metric_code":"active_gp_count","category":"主体与生态","definition":"近90天参与≥1个已核验案例的GP/GP管理人去重主体数","formula":"COUNT(DISTINCT 归一entity_name)","source_tables":"T03;T02","update_frequency":"每日03:00","display_unit":"家","default_currency":"无","chart_type":"KPI卡+横向条形图","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-009","metric_name":"LP参与机构数","metric_code":"unique_lp_count","category":"主体与生态","definition":"近12个月参与已核验案例的LP/基石LP去重主体数","formula":"COUNT(DISTINCT 归一entity_name)","source_tables":"T03;T02","update_frequency":"每日03:00","display_unit":"家","default_currency":"无","chart_type":"KPI卡","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-010","metric_name":"外资LP占比","metric_code":"foreign_lp_ratio","category":"主体与生态","definition":"近12个月外资LP主体数/全部LP主体数×100%","formula":"COUNT(is_foreign=1)/COUNT(*)×100","source_tables":"T03;T02","update_frequency":"每日03:00","display_unit":"%","default_currency":"无","chart_type":"环形图","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-011","metric_name":"被投企业行业Top3集中度","metric_code":"industry_top3_share","category":"主体与生态","definition":"被投企业数前3一级行业占比","formula":"SUM(TOP3行业企业数)/总数×100","source_tables":"T03;T02","update_frequency":"每日03:00","display_unit":"%","default_currency":"无","chart_type":"KPI卡","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-012","metric_name":"被投企业行业分布","metric_code":"industry_distribution","category":"主体与生态","definition":"按一级行业统计去重被投企业数及占比","formula":"GROUP BY industry_level1","source_tables":"T03;T02","update_frequency":"每日03:00","display_unit":"家/%","default_currency":"无","chart_type":"横向条形图","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-013","metric_name":"城市试点活跃度","metric_code":"city_activity_score","category":"案例与活跃度","definition":"0.4×当月案例+0.3×近12月案例+0.3×有效政策，各自min-max归一","formula":"ROUND(100×(0.4N1+0.3N2+0.3N3),1)","source_tables":"T01;T02","update_frequency":"每日03:00","display_unit":"分","default_currency":"无","chart_type":"热力矩阵","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-014","metric_name":"核验覆盖率","metric_code":"verification_coverage_rate","category":"数据质量","definition":"已核验记录数/全部非示例记录数×100%","formula":"已核验数/总数×100","source_tables":"T01;T02;T03","update_frequency":"每日03:00","display_unit":"%","default_currency":"无","chart_type":"进度条+KPI卡","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-015","metric_name":"待核验/存疑记录数","metric_code":"pending_verification_count","category":"数据质量","definition":"需人工复核的记录条数","formula":"COUNT(*) WHERE verification_status IN ('待核验','存疑')","source_tables":"T01;T02;T03","update_frequency":"每日03:00","display_unit":"条","default_currency":"无","chart_type":"KPI卡+待办列表","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-016","metric_name":"分发成功率","metric_code":"distribution_success_rate","category":"分发运营","definition":"近7天发布成功次数/(已推送+成功+失败)次数×100%","formula":"见口径定义","source_tables":"T05","update_frequency":"每日03:00","display_unit":"%","default_currency":"无","chart_type":"KPI卡+柱状图","status":"启用","effective_from":"2026-12-30"},{"metric_id":"M-017","metric_name":"定时更新准点率","metric_code":"scheduler_on_time_rate","category":"分发运营","definition":"近30天非失败且开始≤计划+5min占比","formula":"见口径定义","source_tables":"T04","update_frequency":"每日03:00","display_unit":"%","default_currency":"无","chart_type":"KPI卡","status":"启用","effective_from":"2026-12-30"}],"dims":[{"dim_type":"城市","code":"3100","name_zh":"上海市","aliases":"上海;前海除外;临港;浦东;黄浦","sort_order":1,"parent_code":"","note":"上海市","dim_id":"DIM-城市-3100","is_active":1},{"dim_type":"城市","code":"1101","name_zh":"北京市","aliases":"北京;西城","sort_order":2,"parent_code":"","note":"北京市","dim_id":"DIM-城市-1101","is_active":1},{"dim_type":"城市","code":"4403","name_zh":"深圳市","aliases":"深圳;前海;蛇口;福田","sort_order":3,"parent_code":"","note":"深圳市","dim_id":"DIM-城市-4403","is_active":1},{"dim_type":"城市","code":"1200","name_zh":"天津市","aliases":"天津;滨海新区;东疆;天津港保税区;中新天津生态城","sort_order":4,"parent_code":"","note":"天津市","dim_id":"DIM-城市-1200","is_active":1},{"dim_type":"城市","code":"6100","name_zh":"陕西自贸试验区（西安）","aliases":"陕西;西安;西咸新区;杨凌","sort_order":5,"parent_code":"","note":"陕西自贸试验区（西安）","dim_id":"DIM-城市-6100","is_active":1},{"dim_type":"城市","code":"3702","name_zh":"青岛市","aliases":"青岛;上合示范区","sort_order":6,"parent_code":"","note":"青岛市","dim_id":"DIM-城市-3702","is_active":1},{"dim_type":"城市","code":"3205","name_zh":"苏州市","aliases":"苏州;狮山;高新区","sort_order":7,"parent_code":"","note":"苏州市","dim_id":"DIM-城市-3205","is_active":1},{"dim_type":"城市","code":"3202","name_zh":"无锡市","aliases":"无锡;无锡高新区;新吴区","sort_order":8,"parent_code":"","note":"无锡市","dim_id":"DIM-城市-3202","is_active":1},{"dim_type":"城市","code":"4301","name_zh":"长沙市","aliases":"长沙;长沙经开区","sort_order":9,"parent_code":"","note":"长沙市","dim_id":"DIM-城市-4301","is_active":1},{"dim_type":"城市","code":"3304","name_zh":"嘉兴市","aliases":"嘉兴;嘉兴国家高新区","sort_order":10,"parent_code":"","note":"嘉兴市","dim_id":"DIM-城市-3304","is_active":1},{"dim_type":"城市","code":"4502","name_zh":"柳州市","aliases":"柳州","sort_order":11,"parent_code":"","note":"柳州市","dim_id":"DIM-城市-4502","is_active":1},{"dim_type":"城市","code":"全国","name_zh":"全国","aliases":"全国;QDII机构额度","sort_order":12,"parent_code":"","note":"全国机构额度，非城市额度","dim_id":"DIM-城市-全国","is_active":1},{"dim_type":"区域","code":"华东","name_zh":"华东","aliases":"","sort_order":1,"parent_code":"","note":"","dim_id":"DIM-区域-华东","is_active":1},{"dim_type":"区域","code":"华北","name_zh":"华北","aliases":"","sort_order":2,"parent_code":"","note":"","dim_id":"DIM-区域-华北","is_active":1},{"dim_type":"区域","code":"华南","name_zh":"华南","aliases":"","sort_order":3,"parent_code":"","note":"","dim_id":"DIM-区域-华南","is_active":1},{"dim_type":"区域","code":"华中","name_zh":"华中","aliases":"","sort_order":4,"parent_code":"","note":"","dim_id":"DIM-区域-华中","is_active":1},{"dim_type":"区域","code":"西南","name_zh":"西南","aliases":"","sort_order":5,"parent_code":"","note":"","dim_id":"DIM-区域-西南","is_active":1},{"dim_type":"区域","code":"西北","name_zh":"西北","aliases":"","sort_order":6,"parent_code":"","note":"","dim_id":"DIM-区域-西北","is_active":1},{"dim_type":"区域","code":"东北","name_zh":"东北","aliases":"","sort_order":7,"parent_code":"","note":"","dim_id":"DIM-区域-东北","is_active":1},{"dim_type":"试点类型","code":"QFLP","name_zh":"合格境外有限合伙人","aliases":"","sort_order":1,"parent_code":"","note":"入境","dim_id":"DIM-试点类型-QFLP","is_active":1},{"dim_type":"试点类型","code":"QDLP","name_zh":"合格境内有限合伙人","aliases":"","sort_order":2,"parent_code":"","note":"出境","dim_id":"DIM-试点类型-QDLP","is_active":1},{"dim_type":"试点类型","code":"QDII","name_zh":"合格境内机构投资者","aliases":"","sort_order":3,"parent_code":"","note":"出境；额度按机构核准","dim_id":"DIM-试点类型-QDII","is_active":1},{"dim_type":"主体角色","code":"GP管理人","name_zh":"GP/管理人","aliases":"GP","sort_order":1,"parent_code":"","note":"","dim_id":"DIM-主体角色-GP管理人","is_active":1},{"dim_type":"主体角色","code":"LP","name_zh":"LP/出资人","aliases":"","sort_order":2,"parent_code":"","note":"","dim_id":"DIM-主体角色-LP","is_active":1},{"dim_type":"主体角色","code":"基石LP","name_zh":"基石LP","aliases":"","sort_order":3,"parent_code":"","note":"","dim_id":"DIM-主体角色-基石LP","is_active":1},{"dim_type":"主体角色","code":"被投企业","name_zh":"被投企业","aliases":"","sort_order":4,"parent_code":"","note":"","dim_id":"DIM-主体角色-被投企业","is_active":1},{"dim_type":"主体角色","code":"托管人","name_zh":"托管人","aliases":"","sort_order":5,"parent_code":"","note":"","dim_id":"DIM-主体角色-托管人","is_active":1},{"dim_type":"主体角色","code":"QDII机构","name_zh":"QDII机构","aliases":"","sort_order":6,"parent_code":"","note":"","dim_id":"DIM-主体角色-QDII机构","is_active":1},{"dim_type":"核验状态","code":"已核验","name_zh":"已核验","aliases":"V1;V2","sort_order":1,"parent_code":"","note":"官方原文或多源交叉","dim_id":"DIM-核验状态-已核验","is_active":1},{"dim_type":"核验状态","code":"待核验","name_zh":"待核验","aliases":"V3","sort_order":2,"parent_code":"","note":"单源或口径待确认","dim_id":"DIM-核验状态-待核验","is_active":1},{"dim_type":"核验状态","code":"存疑","name_zh":"存疑","aliases":"V4","sort_order":3,"parent_code":"","note":"多源冲突冻结","dim_id":"DIM-核验状态-存疑","is_active":1},{"dim_type":"核验状态","code":"已撤回","name_zh":"已撤回","aliases":"V5","sort_order":4,"parent_code":"","note":"废止或更正","dim_id":"DIM-核验状态-已撤回","is_active":1},{"dim_type":"额度口径","code":"试点总额度","name_zh":"试点总额度","aliases":"","sort_order":1,"parent_code":"","note":"可加总","dim_id":"DIM-额度口径-试点总额度","is_active":1},{"dim_type":"额度口径","code":"总额度","name_zh":"总额度","aliases":"","sort_order":2,"parent_code":"","note":"可加总","dim_id":"DIM-额度口径-总额度","is_active":1},{"dim_type":"额度口径","code":"年度新增额度","name_zh":"年度新增额度","aliases":"","sort_order":3,"parent_code":"","note":"不可加总","dim_id":"DIM-额度口径-年度新增额度","is_active":1},{"dim_type":"额度口径","code":"单只基金上限","name_zh":"单只基金上限","aliases":"","sort_order":4,"parent_code":"","note":"不可加总","dim_id":"DIM-额度口径-单只基金上限","is_active":1},{"dim_type":"额度口径","code":"未披露","name_zh":"未披露","aliases":"","sort_order":5,"parent_code":"","note":"不可加总","dim_id":"DIM-额度口径-未披露","is_active":1}]};
+const LS_KEY="QFLP_INTEL_MOBILE_DATA_V1";
+const ICON={
+  home:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  quota:'<svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M4 12h16M5 17h14"/></svg>',
+  cases:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>',
+  entity:'<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.2l3 8.6M16 7.2l-3 8.6M8.5 6h7"/></svg>',
+  more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>'
+};
+const NAV=[{id:"home",label:"总览",icon:"home"},{id:"quota",label:"额度",icon:"quota"},{id:"cases",label:"案例",icon:"cases"},{id:"entity",label:"主体",icon:"entity"},{id:"more",label:"更多",icon:"more"}];
+const SUBVIEWS=[{id:"report",label:"每日简报"},{id:"changes",label:"变更与更新"},{id:"sources",label:"来源台账"},{id:"metrics",label:"指标口径"},{id:"extension",label:"数据更新与未来扩展"}];
+const VIEW_TITLE={home:"情报总览",quota:"政策与额度",cases:"落地案例库",entity:"主体图谱",more:"更多功能",report:"每日情报简报",changes:"变更与更新日志",sources:"来源与核验台账",metrics:"指标字典与口径",extension:"数据更新与未来扩展"};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function hl(s,q){const t=esc(s);if(!q)return t;try{return t.replace(new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>");}catch(e){return t;}}
+function num(v,d=2){if(v===""||v==null||isNaN(+v))return "";return Number(v).toFixed(d);}
+function loadData(){try{const s=localStorage.getItem(LS_KEY);if(s){const o=JSON.parse(s);if(o&&o.meta&&Array.isArray(o.cases)&&Array.isArray(o.policies))return o;}}catch(e){}return BUILTIN;}
+let DATA=loadData();
+const state={view:"home",q:"",type:"ALL",city:"ALL",verify:"ALL",role:"ALL",sheetCase:null,sheetTab:"overview",cmdOpen:false};
+
+function vBadge(v){if(v==="已核验")return '<span class="badge badge-ok">已核验</span>';if(v==="待核验")return '<span class="badge badge-warn">待核验</span>';if(v==="存疑")return '<span class="badge badge-doubt">存疑</span>';if(v==="已撤回")return '<span class="badge badge-neutral">已撤回</span>';return '<span class="badge badge-neutral">'+esc(v||"未标注")+'</span>';}
+function typeBadge(t){const c=t==="QFLP"?"badge-primary":t==="QDLP"?"badge-accent":"badge-neutral";return '<span class="badge '+c+'">'+esc(t)+'</span>';}
+function fmtAmt(val,cur,extra){if(val===""||val==null||val==="None")return '<span class="note">规模未披露</span>';const v=Number(val);if(isNaN(v))return '<span class="note">规模未披露</span>';const c=cur==="USD"?"USD ":"¥ ";const unit=extra||"亿";return '<span class="amt">'+c+num(v,2)+' '+unit+'</span>';}
+function pairAmt(cny,usd){const a=(cny!==""&&cny!=null)?'¥ '+num(cny,2)+' 亿':"";const b=(usd!==""&&usd!=null)?'≈ USD '+num(usd,2)+' 亿':"";return a?(a+(b?'<small>'+b+'</small>':"")):(b?b:'<span class="note">未披露</span>');}
+function srcBtn(url,name){if(!url)return "";return '<a class="src-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(name||"查看来源")+'">↗ 查看来源</a>';}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2400);}
+function setView(v){state.view=v;state.q="";state.type="ALL";state.city="ALL";state.verify="ALL";state.role="ALL";closeSheet();closeCmd();window.scrollTo(0,0);render();}
+
+/* ── 汇总指标 ───────────────────────── */
+function stats(){
+  const P=DATA.policies||[],C=DATA.cases||[],E=DATA.entities||[];
+  const cities=new Set(P.filter(x=>x.policy_status==="现行有效"&&x.verification_status==="已核验").map(x=>x.city_code||x.city_name));
+  const agg=P.filter(x=>x.is_aggregatable==1&&x.verification_status==="已核验"&&x.policy_status==="现行有效");
+  const aggCny=agg.reduce((s,x)=>s+(Number(x.quota_cny_100m)||0),0),aggUsd=agg.reduce((s,x)=>s+(Number(x.quota_usd_100m)||0),0);
+  const okC=C.filter(x=>x.verification_status==="已核验").length;
+  const pend=[...P,...C,...E].filter(x=>x.verification_status==="待核验"||x.verification_status==="存疑").length;
+  return {cityCount:cities.size,policyCount:P.length,caseCount:C.length,okCases:okC,entityCount:E.length,aggCny,aggUsd,pending:pend,sourceCount:(DATA.sources||[]).length};
+}
+function citiesList(){const s=new Set();(DATA.policies||[]).forEach(x=>s.add(x.city_name));(DATA.cases||[]).forEach(x=>s.add(x.city_name));return [...s].filter(Boolean).sort();}
+
+/* ── 导航渲染 ───────────────────────── */
+function renderNav(){
+  const s=stats();
+  const counts={home:s.pending>0?s.pending+" 待核":"",quota:s.policyCount,cases:s.caseCount,entity:s.entityCount,more:""};
+  document.getElementById("tabbar").innerHTML=NAV.map(n=>'<button class="tab" data-nav="'+n.id+'" '+(state.view===n.id||(state.view!=="more"&&SUBVIEWS.some(v=>v.id===state.view)&&n.id==="more")?'aria-current="page"':"")+'>'+ICON[n.id]+'<span>'+n.label+'</span></button>').join("");
+  document.getElementById("sidebar").innerHTML='<div class="side-g">OVERVIEW · 情报总览</div>'+
+    NAV.slice(0,2).map(n=>sideItem(n,counts[n.id])).join("")+
+    '<div class="side-g">DATA · 核心数据</div>'+
+    NAV.slice(2,4).map(n=>sideItem(n,counts[n.id])).join("")+
+    '<div class="side-g">MORE · 更多与扩展</div>'+
+    SUBVIEWS.map(v=>'<button class="side-item" data-nav="'+v.id+'" '+(state.view===v.id?'aria-current="page"':"")+'>'+ICON.more+'<span>'+v.label+'</span></button>').join("")+
+    '<div class="side-foot"><span class="status-dot"></span> 离线可用 · 零服务器<br>数据截至 '+esc(DATA.meta.as_of)+'<br>下一次本地定时更新 03:00</div>';
+}
+function sideItem(n,c){return '<button class="side-item" data-nav="'+n.id+'" '+(state.view===n.id?'aria-current="page"':"")+'>'+ICON[n.id]+'<span>'+n.label+'</span>'+(c?'<span class="side-cnt">'+esc(c)+'</span>':"")+'</button>';}
+
+/* ── 顶栏状态 ───────────────────────── */
+function renderHeader(){
+  const s=stats(),m=DATA.meta||{};
+  document.getElementById("tbDate").textContent=m.as_of||"";
+  document.getElementById("statusStrip").innerHTML='<span class="status-dot"></span><span>离线可用 · 无需云服务器或静态托管</span><span class="sep">|</span><span>数据截至 '+esc(m.as_of||"")+' · '+esc(m.batch_id||"")+'</span>'+
+    (s.pending?'<span class="sep">|</span><span class="status-dot warn"></span><span>'+s.pending+' 条待核验（不对外分发）</span>':"")+
+    '<span style="margin-left:auto;color:var(--text-inverse-tertiary)">汇率 '+esc(m.fx_rate||"")+' · '+esc(m.fx_date||"")+'</span>';
+}
+
+/* ── 视图：总览 ─────────────────────── */
+function viewHome(){
+  const s=stats(),P=DATA.policies||[],C=DATA.cases||[];
+  let h='<div class="view-head"><div><h1 class="view-title">情报总览</h1><div class="view-sub">全国 QFLP / QDLP / QDII 试点落地情报 · 手机与微信离线可用</div></div>'+
+    '<button class="btn btn-sm" data-act="copyBrief">复制微信简报</button></div>';
+  h+='<div class="kpi-grid">'+
+    kpi("试点城市覆盖",s.cityCount,"个","现行有效且已核验政策")+
+    kpi("可加总政策额度",num(s.aggCny,2),"亿元","≈ USD "+num(s.aggUsd,2)+" 亿 · 仅总额度口径")+
+    kpi("落地案例",s.caseCount,"起","已核验 "+s.okCases+" 起")+
+    kpi("索引主体",s.entityCount,"条","LP / GP / 被投企业")+
+    kpi("待核验 / 存疑",s.pending,"条","仅内部展示，不对外分发")+
+  '</div>';
+  h+='<div class="card"><div class="card-h"><span class="card-t">额度口径速览</span><span class="badge badge-accent">红涨绿跌</span></div><div class="card-b">';
+  const qrows=P.filter(x=>x.quota_original_value!==null&&x.quota_original_value!=="");
+  qrows.sort((a,b)=>(b.is_aggregatable||0)-(a.is_aggregatable||0)||(Number(b.quota_cny_100m)||0)-(Number(a.quota_cny_100m)||0));
+  const mx=Math.max(1,...qrows.map(x=>Number(x.quota_cny_100m)||0));
+  qrows.forEach(x=>{
+    const pct=Math.max(4,Math.round((Number(x.quota_cny_100m)||0)/mx*100));
+    h+='<div class="bar-row"><div class="bar-head"><span><b>'+esc(x.city_name)+'</b> '+typeBadge(x.pilot_type)+' '+vBadge(x.verification_status)+'</span><span class="num">'+esc(x.quota_original_currency==="USD"?"USD ":"¥ ")+num(x.quota_original_value,2)+' 亿</span></div>'+
+      '<div class="bar-track"><div class="bar-fill '+(x.is_aggregatable==1?"":"warn")+'" style="width:'+pct+'%"></div></div>'+
+      '<div class="bar-note">'+esc(x.quota_type)+(x.is_aggregatable==1?" · 可纳入合计":x.verification_status!=="已核验"?" · 单源待核，不计入合计":" · 非总额度口径，不计入合计")+' · '+pairAmt(x.quota_cny_100m,x.quota_usd_100m)+'</div></div>';
+  });
+  h+='<div class="note" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border-default)">口径铁律：QDII 额度由国家外汇管理局按机构核准，不按城市分配，绝不并入城市额度合计；「单只基金上限」「财政支持」亦不计入。</div></div></div>';
+  const recent=[...C].sort((a,b)=>String(b.announced_date).localeCompare(String(a.announced_date))).slice(0,5);
+  h+='<div class="sec-title"><span>最新落地案例</span><button class="btn btn-sm" data-nav="cases">查看全部 →</button></div>';
+  h+='<div class="list-2">'+recent.map(c=>caseCard(c)).join("")+'</div>';
+  h+='<div class="foot-note">'+esc(DATA.meta.disclaimer||"")+'<br>本文件为单文件离线工作台，所有数据内嵌于本页；每日 03:00 定时更新本地文件后，重新把新版文件发到微信即可查看最新数据。</div>';
+  return h;
+}
+function kpi(label,val,unit,sub){return '<div class="kpi"><div class="kpi-label">'+esc(label)+'</div><div class="kpi-val num">'+esc(val)+'<span class="kpi-unit">'+esc(unit)+'</span></div><div class="kpi-sub">'+sub+'</div></div>';}
+
+/* ── 筛选条 ─────────────────────────── */
+function filterBar(showRole){
+  let h='<div class="filter"><div class="search-row"><input class="input" id="qInput" placeholder="搜索关键词…" value="'+esc(state.q)+'">'+
+    '<select class="select" id="citySel" aria-label="城市"><option value="ALL">全部城市</option>'+citiesList().map(c=>'<option value="'+esc(c)+'" '+(state.city===c?"selected":"")+'>'+esc(c)+'</option>').join("")+'</select></div>';
+  h+='<div class="chips">'+["ALL","QFLP","QDLP","QDII"].map(t=>'<button class="chip" data-type="'+t+'" aria-pressed="'+(state.type===t)+'">'+(t==="ALL"?"全部类型":t)+'</button>').join("")+
+    '<span style="width:1px;background:var(--border-default);margin:2px 3px;flex:none"></span>'+
+    ["ALL","已核验","待核验","存疑"].map(v=>'<button class="chip" data-verify="'+v+'" aria-pressed="'+(state.verify===v)+'">'+(v==="ALL"?"全部状态":v)+'</button>').join("")+
+    (showRole?'<span style="width:1px;background:var(--border-default);margin:2px 3px;flex:none"></span>'+["ALL","GP管理人","LP","基石LP","被投企业","QDII机构","托管人"].map(r=>'<button class="chip" data-role="'+r+'" aria-pressed="'+(state.role===r)+'">'+(r==="ALL"?"全部角色":r)+'</button>').join(""):"")+
+    '</div></div>';
+  return h;
+}
+function matchCommon(x){if(state.type!=="ALL"&&x.pilot_type!==state.type)return false;if(state.city!=="ALL"&&x.city_name!==state.city&&(x.registered_city||"")!==state.city)return false;if(state.verify!=="ALL"&&x.verification_status!==state.verify)return false;if(state.q){const s=JSON.stringify(x).toLowerCase();if(!s.includes(state.q.toLowerCase()))return false;}return true;}
+
+/* ── 视图：政策与额度 ───────────────── */
+function viewQuota(){
+  let h='<div class="view-head"><div><h1 class="view-title">政策与额度</h1><div class="view-sub">仅「总额度/试点总额度 + 现行有效 + 已核验」纳入额度合计</div></div></div>';
+  h+=filterBar(false);
+  const rows=(DATA.policies||[]).filter(matchCommon).sort((a,b)=>String(b.issue_date).localeCompare(String(a.issue_date)));
+  h+='<div class="filter-meta"><span>共 '+rows.length+' 条政策记录</span><button class="btn btn-sm" data-act="resetFilter">重置筛选</button></div>';
+  if(!rows.length)return h+emptyBox("当前筛选下暂无政策记录","可放宽城市、试点类型或核验状态筛选");
+  h+='<div class="list-2">'+rows.map(p=>{
+    const agg=p.is_aggregatable==1&&p.verification_status==="已核验"&&p.policy_status==="现行有效";
+    return '<div class="item '+(p.verification_status!=="已核验"?"is-new":"")+'"><div class="item-top">'+typeBadge(p.pilot_type)+vBadge(p.verification_status)+'<span class="badge '+(p.policy_status==="现行有效"?"badge-ok":"badge-neutral")+'">'+esc(p.policy_status)+'</span>'+(agg?'<span class="badge badge-accent">可纳入合计</span>':"")+'</div>'+
+      '<div class="item-title">'+hl(esc(p.city_name)+" · "+p.policy_title,state.q)+'</div>'+
+      '<div class="item-meta"><b>发布机构：</b>'+esc(p.issuing_authority)+'<br><b>文号：</b>'+esc(p.policy_doc_no||"未标明")+'　<b>日期：</b>'+esc(p.issue_date||"")+'<br><b>额度口径：</b>'+esc(p.quota_type)+(p.quota_scope_note?'<br><b>口径说明：</b>'+hl(p.quota_scope_note,state.q):"")+'</div>'+
+      '<div class="item-bottom">'+(p.quota_original_value!==null&&p.quota_original_value!==""?fmtAmt(p.quota_original_value,p.quota_original_currency)+'<small>'+pairAmt(p.quota_cny_100m,p.quota_usd_100m)+'</small>':'<span class="note">未披露额度</span>')+srcBtn(p.source_url,p.source_name)+'</div></div>';
+  }).join("")+'</div>';
+  return h;
+}
+
+/* ── 视图：落地案例 ─────────────────── */
+function caseCard(c){
+  const n=(DATA.entities||[]).filter(e=>e.case_id===c.case_id).length;
+  return '<div class="item '+(c.verification_status!=="已核验"?"is-new":"")+'" data-case="'+esc(c.case_id)+'" role="button" tabindex="0">'+
+    '<div class="item-top">'+esc(c.announced_date||"")+typeBadge(c.pilot_type)+vBadge(c.verification_status)+'<span class="badge badge-neutral">'+esc(c.stage||"")+'</span></div>'+
+    '<div class="item-title">'+hl(esc(c.city_name)+" · "+c.fund_name||c.case_name,state.q)+'</div>'+
+    '<div class="item-meta">'+hl(esc(c.summary||c.case_name).slice(0,86),state.q)+(esc(c.summary||"").length>86?"…":"")+'</div>'+
+    '<div class="item-bottom"><div>'+pairAmt(c.fund_size_cny_100m,c.fund_size_usd_100m)+'</div><span class="note">主体 '+n+' 条 · 点击下钻 ›</span></div></div>';
+}
+function viewCases(){
+  let h='<div class="view-head"><div><h1 class="view-title">落地案例库</h1><div class="view-sub">点击案例卡片下钻 GP / LP / 被投企业明细与来源</div></div></div>';
+  h+=filterBar(false);
+  const rows=(DATA.cases||[]).filter(matchCommon).sort((a,b)=>String(b.announced_date).localeCompare(String(a.announced_date)));
+  h+='<div class="filter-meta"><span>共 '+rows.length+' 起案例（已核验 '+rows.filter(x=>x.verification_status==="已核验").length+' 起）</span><button class="btn btn-sm" data-act="resetFilter">重置筛选</button></div>';
+  if(!rows.length)return h+emptyBox("当前筛选下暂无落地案例","可放宽日期、城市、类型或核验状态");
+  return h+'<div class="list-2">'+rows.map(caseCard).join("")+'</div>';
+}
+
+/* ── 视图：主体图谱 ─────────────────── */
+function viewEntity(){
+  let h='<div class="view-head"><div><h1 class="view-title">主体图谱</h1><div class="view-sub">仅收录公开披露的 LP / GP / 被投企业，未披露不推测</div></div></div>';
+  h+=filterBar(true);
+  const rows=(DATA.entities||[]).filter(x=>{if(state.role!=="ALL"&&x.role!==state.role)return false;return matchCommon(x);});
+  h+='<div class="filter-meta"><span>共 '+rows.length+' 条主体明细</span><button class="btn btn-sm" data-act="resetFilter">重置筛选</button></div>';
+  if(!rows.length)return h+emptyBox("当前筛选下暂无主体明细","主体信息来自案例公开披露，未披露主体的案例不生成明细");
+  const groups={};rows.forEach(e=>{(groups[e.role]=groups[e.role]||[]).push(e);});
+  Object.keys(groups).forEach(role=>{
+    h+='<div class="role-group"><div class="role-title">'+esc(role)+' · '+groups[role].length+' 条</div>';
+    groups[role].forEach(e=>{
+      const c=(DATA.cases||[]).find(x=>x.case_id===e.case_id);
+      h+='<div class="item" data-case="'+esc(e.case_id)+'" role="button" tabindex="0"><div class="item-top">'+vBadge(e.verification_status)+(e.is_foreign?'<span class="badge badge-accent">外资</span>':"")+(c?typeBadge(c.pilot_type):"")+'</div>'+
+        '<div class="item-title">'+hl(e.entity_name,state.q)+'</div>'+
+        '<div class="item-meta">'+(c?esc(c.city_name)+" · "+esc(c.fund_name||c.case_name):esc(e.case_id))+'<br>'+(e.industry_level1?'行业：'+esc(e.industry_level1)+'　':"")+(e.registered_city?'注册地：'+esc(e.registered_city):"")+'</div>'+
+        '<div class="item-bottom"><div>'+(e.commitment_original_value!==null&&e.commitment_original_value!==""?fmtAmt(e.commitment_original_value,e.commitment_currency):'<span class="note">金额未披露</span>')+(e.equity_ratio?'<small>持股 '+esc(e.equity_ratio)+'%</small>':"")+'</div>'+srcBtn(e.source_url,e.source_name)+'</div></div>';
+    });
+    h+='</div>';
+  });
+  return h;
+}
+
+/* ── 更多页与子视图 ─────────────────── */
+function viewMore(){
+  const s=stats();
+  let h='<div class="view-head"><div><h1 class="view-title">更多功能</h1><div class="view-sub">日报、来源、口径、更新包与未来扩展</div></div></div>';
+  h+='<div class="card"><div class="card-h"><span class="card-t">情报与核验</span></div><div class="card-b" style="padding:6px 13px">'+
+    SUBVIEWS.map((v,i)=>'<button class="cmd-item" data-nav="'+v.id+'" style="border-bottom:'+(i<SUBVIEWS.length-1?'1px solid var(--border-subtle)':"0")+'"><span style="flex:1">'+v.label+'</span><span class="note">›</span></button>').join("")+'</div></div>';
+  h+='<div class="card"><div class="card-h"><span class="card-t">零服务器使用指引</span><span class="badge badge-ok">离线可用</span></div><div class="card-b note">'+
+    '1. <b>微信内打开</b>：把本 HTML 文件通过「文件传输助手」发到微信，点开即可；若微信提示下载，选择「用浏览器打开」或保存到手机后用浏览器打开。<br>'+
+    '2. <b>添加到桌面</b>：手机浏览器打开后，菜单选「添加到主屏幕」，即可像 App 一样一键进入。<br>'+
+    '3. <b>发给同事</b>：直接转发本文件；无需账号、无需服务器、无外部网络依赖。<br>'+
+    '4. <b>每日更新</b>：本机 03:00 定时任务会生成最新版单文件，把新文件发到微信替换旧文件即可；也可只导入更新包 JSON。<br>'+
+    '5. <b>分享简报</b>：点「复制微信简报」，粘贴到聊天窗口即可发送纯文本摘要。</div></div>';
+  h+='<div class="foot-note">当前版本：'+esc(DATA.meta.batch_id||"")+' · 来源 '+s.sourceCount+' 条 · 指标 17 项 · '+esc(DATA.meta.disclaimer||"")+'</div>';
+  return h;
+}
+function viewReport(){
+  let h='<div class="view-head"><div><h1 class="view-title">每日情报简报</h1><div class="view-sub">数据截至 '+esc(DATA.meta.as_of||"")+' · 可直接复制发微信</div></div><button class="btn btn-primary btn-sm" data-act="copyBrief">复制简报</button></div>';
+  h+='<div class="card"><div class="card-b"><div class="text-block" id="briefText">'+esc(buildBriefText())+'</div></div></div>';
+  return h;
+}
+function buildBriefText(){
+  const s=stats(),C=DATA.cases||[],P=DATA.policies||[],E=DATA.entities||[];
+  const lines=["【全国 QFLP / QDLP / QDII 试点情报】"+ (DATA.meta.as_of||""),"",
+    "· 试点城市覆盖："+s.cityCount+" 个（现行有效且已核验）",
+    "· 可加总政策额度：¥ "+num(s.aggCny,2)+" 亿元（≈ USD "+num(s.aggUsd,2)+" 亿；仅总额度口径）",
+    "· 落地案例："+s.caseCount+" 起（已核验 "+s.okCases+" 起）｜索引主体："+s.entityCount+" 条｜待核验："+s.pending+" 条",
+    "", "一、最新落地案例"];
+  [...C].sort((a,b)=>String(b.announced_date).localeCompare(String(a.announced_date))).slice(0,6).forEach(c=>{
+    const es=E.filter(e=>e.case_id===c.case_id).map(e=>e.entity_name+"（"+e.role+"）");
+    lines.push("· "+c.announced_date+" "+c.city_name+" "+c.pilot_type+"｜"+c.fund_name+"｜"+(c.fund_size_cny_100m?"¥ "+num(c.fund_size_cny_100m,2)+" 亿":c.fund_size_usd_100m?"USD "+num(c.fund_size_usd_100m,2)+" 亿":"规模未披露")+"｜"+c.verification_status);
+    if(es.length)lines.push("  主体："+es.join("、"));
+    lines.push("  来源："+(c.source_url||"无"));
+  });
+  lines.push("", "二、政策与额度（可加总条目）");
+  P.filter(x=>x.is_aggregatable==1).forEach(p=>lines.push("· "+p.city_name+" "+p.pilot_type+"｜"+p.quota_type+" "+num(p.quota_original_value,2)+" "+p.quota_original_currency+" 亿｜"+p.verification_status+"｜"+(p.source_url||"")));
+  lines.push("", "三、口径说明","QDII 额度由国家外汇管理局按机构核准，不按城市分配，绝不并入城市政策额度合计；单只基金上限与财政支持不计入合计。待核验条目仅供内部参考，不对外分发。",
+    "", "基于公开信息整理，不构成投资建议；具体以监管部门与官方文件为准。");
+  return lines.join("\n");
+}
+function viewChanges(){
+  let h='<div class="view-head"><div><h1 class="view-title">变更与更新日志</h1><div class="view-sub">额度变更与每日 03:00 批次记录</div></div></div>';
+  h+='<div class="sec-title">额度变更流水（'+(DATA.changes||[]).length+'）</div>';
+  (DATA.changes||[]).forEach(c=>{
+    const d=Number(c.delta_usd_100m)||0,up=d>0;
+    h+='<div class="item"><div class="item-top">'+esc(c.announcement_date)+typeBadge(c.pilot_type)+'<span class="badge '+(up?"badge-up":"badge-down")+'">'+(up?"▲ +":"▼ ")+num(d,2)+' 亿美元</span>'+vBadge(c.verification_status)+'</div>'+
+      '<div class="item-title">'+esc(c.change_type)+' · '+esc(c.change_reason||"")+'</div>'+
+      '<div class="item-bottom"><span class="note">口径：机构额度不并入城市合计</span>'+srcBtn(c.source_url,c.source_name)+'</div></div>';
+  });
+  h+='<div class="sec-title">执行批次（'+(DATA.logs||[]).length+'）</div>';
+  (DATA.logs||[]).forEach(l=>{
+    h+='<div class="item"><div class="item-top"><span class="badge badge-ok">'+esc(l.run_status)+'</span><span class="badge badge-neutral">'+esc(l.trigger_type)+'</span></div>'+
+      '<div class="item-meta"><b>批次：</b>'+esc(l.batch_id)+'<br><b>运行日期：</b>'+esc(l.run_date)+'　<b>耗时：</b>'+esc(l.duration_seconds)+' 秒<br><b>新增政策/案例/主体：</b>'+esc(l.policies_added)+' / '+esc(l.cases_added)+' / '+esc(l.entities_added)+'<br><b>来源成功/失败：</b>'+esc(l.source_success_count)+' / '+esc(l.source_fail_count)+'　<b>告警级别：</b>'+esc(l.alert_level)+'</div></div>';
+  });
+  return h;
+}
+function viewSources(){
+  let h='<div class="view-head"><div><h1 class="view-title">来源与核验台账</h1><div class="view-sub">共 '+(DATA.sources||[]).length+' 个公开来源，A 级为官方一手</div></div></div><div class="filter"><div class="search-row"><input class="input" id="qInput" placeholder="搜索来源名称、发布主体、域名…" value="'+esc(state.q)+'"></div></div>';
+  const q=state.q.toLowerCase();
+  const rows=(DATA.sources||[]).filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q));
+  rows.forEach(x=>{
+    h+='<div class="item"><div class="item-top"><span class="badge '+(String(x.credibility_level).startsWith("A")?"badge-ok":String(x.credibility_level).startsWith("B")?"badge-primary":"badge-neutral")+'">'+esc(x.credibility_level)+'</span>'+vBadge(x.verification_status)+'<span class="badge badge-neutral">'+esc(x.source_type)+'</span></div>'+
+      '<div class="item-title">'+hl(x.source_name,state.q)+'</div><div class="item-meta"><b>发布主体：</b>'+esc(x.publisher||"")+'　<b>日期：</b>'+esc(x.publish_date||"")+'<br><b>链接：</b>'+esc(x.source_url)+'</div>'+
+      '<div class="item-bottom"><span class="note">'+esc(x.verification_method||"")+'</span>'+srcBtn(x.source_url,x.source_name)+'</div></div>';
+  });
+  return h;
+}
+function viewMetrics(){
+  let h='<div class="view-head"><div><h1 class="view-title">指标字典与口径</h1><div class="view-sub">共 '+(DATA.metrics||[]).length+' 项指标，统一排除示例数据与待核验条目</div></div></div>';
+  (DATA.metrics||[]).forEach(m=>{
+    h+='<div class="item"><div class="item-top"><span class="badge badge-primary">'+esc(m.metric_id)+'</span><span class="badge badge-neutral">'+esc(m.display_unit)+'</span><span class="note">'+esc(m.update_frequency)+'</span></div>'+
+      '<div class="item-title">'+esc(m.metric_name)+'</div><div class="item-meta"><b>口径：</b>'+esc(m.definition)+'<br><b>公式：</b>'+esc(m.formula)+'<br><b>来源表：</b>'+esc(m.source_tables)+'　<b>图表：</b>'+esc(m.chart_type||"")+'</div></div>';
+  });
+  return h;
+}
+function viewExtension(){
+  const isCustom=localStorage.getItem(LS_KEY);
+  let h='<div class="view-head"><div><h1 class="view-title">数据更新与未来扩展</h1><div class="view-sub">当前零服务器、零托管运行；扩展位已预留，随时可启用</div></div></div>';
+  h+='<div class="card"><div class="card-h"><span class="card-t">本机数据状态</span><span class="badge '+(isCustom?"badge-warn":"badge-ok")+'">'+(isCustom?"已导入更新包":"内置基线数据")+'</span></div><div class="card-b">'+
+    '<div class="item-meta" style="margin-bottom:10px">当前数据批次：<b>'+esc(DATA.meta.batch_id||"")+'</b>　截至：<b>'+esc(DATA.meta.as_of||"")+'</b><br>更新方式：把每日 03:00 生成的新版单文件发到微信替换；或仅导入更新包 JSON，不换外壳。</div>'+
+    '<div class="row wrap"><button class="btn btn-primary" data-act="import">导入更新包 JSON</button><button class="btn" data-act="export">导出本机数据</button><button class="btn" data-act="resetData">恢复内置基线</button></div></div></div>';
+  h+='<div class="sec-title">未来扩展位（当前全部未启用）</div>';
+  Object.keys(EXTENSIONS).forEach(k=>{const e=EXTENSIONS[k];
+    h+='<div class="ext-card"><h4><span>'+esc(e.label)+'</span><span class="badge badge-neutral">未启用 · 扩展位</span></h4><p>启用所需：'+esc(e.need)+'。当前版本不发起任何网络请求，购买服务后只需在桌面版接线并生成新的随身版文件。</p></div>';
+  });
+  h+='<div class="card"><div class="card-h"><span class="card-t">扩展接线说明</span></div><div class="card-b note">'+
+    '① <b>云服务器</b>：提供 Webhook / SCP / REST 地址与凭证（凭证仅放环境变量），03:00 任务按闸门推送。<br>'+
+    '② <b>静态托管网站</b>：发布 <code>qflp-intel/site/</code> 目录获得在线链接，可每日覆盖发版并保留回滚点。<br>'+
+    '③ <b>微信公众号</b>：当前仅生成排版稿；接入已认证企业主体的 AppID/AppSecret 后可写入草稿箱，群发仍需人工双控。<br>'+
+    '④ 扩展配置对象 <code>EXTENSIONS</code> 已内置在本文件中，全部 <code>enabled:false</code>，未来开启无需重写界面。</div></div>';
+  h+='<div class="foot-note">'+esc(DATA.meta.disclaimer||"")+'</div>';
+  return h;
+}
+function emptyBox(t,d){return '<div class="card"><div class="empty-state" style="padding:40px 20px;text-align:center"><div style="font-weight:600;margin-bottom:6px">'+esc(t)+'</div><div class="note">'+esc(d)+'</div></div></div>';}
+
+/* ── 详情抽屉 ───────────────────────── */
+function openSheet(caseId,tab){
+  const c=(DATA.cases||[]).find(x=>x.case_id===caseId);if(!c)return;
+  state.sheetCase=c;state.sheetTab=tab||"overview";
+  document.getElementById("sheetHead").innerHTML='<div class="row wrap" style="margin-bottom:6px">'+typeBadge(c.pilot_type)+vBadge(c.verification_status)+'<span class="badge badge-neutral">'+esc(c.stage||"")+'</span></div><div class="sheet-t">'+esc(c.fund_name||c.case_name)+'</div><div class="note">'+esc(c.city_name)+' · '+esc(c.announced_date||"")+'</div>';
+  renderSheet();
+  document.getElementById("mask").classList.add("is-open");
+  document.getElementById("sheet").classList.add("is-open");
+}
+function closeSheet(){state.sheetCase=null;document.getElementById("mask").classList.remove("is-open");document.getElementById("sheet").classList.remove("is-open");}
+function renderSheet(){
+  const c=state.sheetCase;if(!c)return;
+  const tabs=[["overview","概览"],["entities","参与主体"],["source","来源依据"]];
+  document.getElementById("sheetTabs").innerHTML=tabs.map(t=>'<button class="sheet-tab" data-stab="'+t[0]+'" aria-selected="'+(state.sheetTab===t[0])+'">'+t[1]+'</button>').join("");
+  let h="";
+  if(state.sheetTab==="overview"){
+    h='<dl class="kv"><dt>案例名称</dt><dd>'+esc(c.case_name)+'</dd><dt>基金名称</dt><dd>'+esc(c.fund_name||"未披露")+'</dd><dt>城市 / 类型</dt><dd>'+esc(c.city_name)+' · '+esc(c.pilot_type)+'</dd>'+
+      '<dt>披露 / 落地</dt><dd>'+esc(c.announced_date||"")+' / '+esc(c.landing_date||"未披露")+'</dd><dt>案例类型</dt><dd>'+esc(c.case_type||"")+' · '+esc(c.stage||"")+'</dd>'+
+      '<dt>规模</dt><dd>'+(c.fund_size_original_value!==null&&c.fund_size_original_value!==""?fmtAmt(c.fund_size_original_value,c.fund_size_original_currency)+'<div class="note">'+pairAmt(c.fund_size_cny_100m,c.fund_size_usd_100m)+'</div>':'规模未披露')+'</dd>'+
+      '<dt>投向行业</dt><dd>'+esc(c.industry_focus||"未披露")+'</dd><dt>关联政策</dt><dd>'+esc(c.policy_ref_id||"未明确关联")+'</dd></dl>'+
+      '<div class="sec-title">案例摘要</div><div class="note" style="font-size:var(--font-sm);line-height:1.8">'+esc(c.summary||"无摘要")+'</div>';
+  }else if(state.sheetTab==="entities"){
+    const es=(DATA.entities||[]).filter(e=>e.case_id===c.case_id);
+    if(!es.length)h=emptyBox("本案例未公开披露主体明细","仅收录原文明确写出的 LP / GP / 被投企业，不做推断");
+    else{
+      const groups={};es.forEach(e=>{(groups[e.role]=groups[e.role]||[]).push(e);});
+      Object.keys(groups).forEach(r=>{h+='<div class="role-group"><div class="role-title">'+esc(r)+'</div>';groups[r].forEach(e=>{
+        h+='<div class="entity-row"><div class="nm">'+esc(e.entity_name)+'</div><div class="mt">'+esc(e.entity_type||"")+(e.registered_city?' · '+esc(e.registered_city):"")+(e.industry_level1?' · '+esc(e.industry_level1):"")+'　'+vBadge(e.verification_status)+'</div>'+
+          '<div class="row between" style="margin-top:6px"><span class="note">'+(e.commitment_original_value!==null&&e.commitment_original_value!==""?fmtAmt(e.commitment_original_value,e.commitment_currency):"金额未披露")+(e.equity_ratio?" · 持股 "+esc(e.equity_ratio)+"%":"")+'</span>'+srcBtn(e.source_url,e.source_name)+'</div></div>';
+      });h+='</div>';});
+    }
+  }else{
+    h='<dl class="kv"><dt>来源名称</dt><dd>'+esc(c.source_name||"")+'</dd><dt>来源链接</dt><dd>'+(c.source_url?'<a href="'+esc(c.source_url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.source_url)+'</a>':"无")+'</dd><dt>核验状态</dt><dd>'+esc(c.verification_status)+'</dd><dt>采集批次</dt><dd>'+esc(c.batch_id||"")+'</dd></dl>'+
+      '<div class="note">所有数据均来自公开政策文件、官方披露与公开报道；点击链接可跳转原文核对。</div>';
+  }
+  document.getElementById("sheetBody").innerHTML=h;
+}
+
+/* ── 全局搜索 ───────────────────────── */
+function openCmd(){state.cmdOpen=true;document.getElementById("cmd").classList.add("is-open");document.getElementById("cmdInput").value="";renderCmd("");setTimeout(()=>document.getElementById("cmdInput").focus(),80);}
+function closeCmd(){state.cmdOpen=false;document.getElementById("cmd").classList.remove("is-open");}
+function renderCmd(q){
+  const t=q.trim().toLowerCase();const out=[];
+  if(t){
+    (DATA.cases||[]).filter(x=>JSON.stringify(x).toLowerCase().includes(t)).slice(0,8).forEach(x=>out.push(['案例',x.city_name+" · "+x.fund_name,x.case_id,'case',x.case_id]));
+    (DATA.policies||[]).filter(x=>JSON.stringify(x).toLowerCase().includes(t)).slice(0,6).forEach(x=>out.push(['政策',x.city_name+" · "+x.policy_title,x.policy_doc_no||x.record_id,'quota',x.record_id]));
+    (DATA.entities||[]).filter(x=>JSON.stringify(x).toLowerCase().includes(t)).slice(0,8).forEach(x=>out.push([x.role,x.entity_name,x.case_id,'case',x.case_id]));
+  }
+  document.getElementById("cmdList").innerHTML=out.length?out.map((r,i)=>'<button class="cmd-item" data-cmd="'+i+'"><span class="badge badge-primary">'+esc(r[0])+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+hl(r[1],q.trim())+'</span><span class="note">›</span></button>').join(""):'<div class="cmd-empty">'+(t?'未找到匹配记录':'输入城市、基金名、政策文号或主体名称')+'</div>';
+  renderCmd._items=out;
+}
+
+/* ── 数据更新（本地，零服务器）───────── */
+function copyText(txt){
+  const done=()=>toast("已复制，可直接粘贴到微信聊天窗口");
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>fallback());}
+  else fallback();
+  function fallback(){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){toast("复制失败，请长按文本手动复制");}ta.remove();}
+}
+function applyData(obj){
+  if(!obj||!obj.meta||!Array.isArray(obj.policies)||!Array.isArray(obj.cases)||!Array.isArray(obj.entities)){toast("更新包格式不正确，需为 data/latest.json");return;}
+  DATA=obj;localStorage.setItem(LS_KEY,JSON.stringify(obj));closeSheet();render();toast("已导入 "+obj.meta.as_of+" 数据（仅存本机）");
+}
+
+/* ── 主渲染 ─────────────────────────── */
+function render(){
+  renderHeader();renderNav();
+  const m=document.getElementById("main");
+  const v=state.view;
+  let h="";
+  if(v==="home")h=viewHome();
+  else if(v==="quota")h=viewQuota();
+  else if(v==="cases")h=viewCases();
+  else if(v==="entity")h=viewEntity();
+  else if(v==="more")h=viewMore();
+  else if(v==="report")h=viewReport();
+  else if(v==="changes")h=viewChanges();
+  else if(v==="sources")h=viewSources();
+  else if(v==="metrics")h=viewMetrics();
+  else if(v==="extension")h=viewExtension();
+  m.innerHTML=h;
+  if(state.sheetCase)renderSheet();
+  // 搜索输入恢复焦点
+  const inp=document.getElementById("qInput");
+  if(inp&&state.q){try{inp.focus();inp.setSelectionRange(state.q.length,state.q.length);}catch(e){}}
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-nav],[data-case],[data-type],[data-verify],[data-role],[data-stab],[data-act],[data-cmd]");
+  if(!el)return;
+  if(el.dataset.nav){setView(el.dataset.nav);return;}
+  if(el.dataset.case){openSheet(el.dataset.case);return;}
+  if(el.dataset.type){state.type=el.dataset.type;render();return;}
+  if(el.dataset.verify){state.verify=el.dataset.verify;render();return;}
+  if(el.dataset.role){state.role=el.dataset.role;render();return;}
+  if(el.dataset.stab){state.sheetTab=el.dataset.stab;renderSheet();return;}
+  if(el.dataset.act){
+    const a=el.dataset.act;
+    if(a==="resetFilter"){state.q="";state.type="ALL";state.city="ALL";state.verify="ALL";state.role="ALL";render();}
+    else if(a==="copyBrief")copyText(buildBriefText());
+    else if(a==="import")document.getElementById("importFile").click();
+    else if(a==="export"){
+      const b=new Blob([JSON.stringify(DATA,null,2)],{type:"application/json"});
+      const u=URL.createObjectURL(b),a2=document.createElement("a");a2.href=u;a2.download="latest.json";document.body.appendChild(a2);a2.click();a2.remove();URL.revokeObjectURL(u);toast("已导出当前数据 latest.json");
+    }
+    else if(a==="resetData"){localStorage.removeItem(LS_KEY);DATA=BUILTIN;render();toast("已恢复内置基线数据");}
+    return;
+  }
+  if(el.dataset.cmd){
+    const r=(renderCmd._items||[])[+el.dataset.cmd];if(!r)return;closeCmd();
+    if(r[3]==="case")openSheet(r[4]);
+    else setView("quota");
+  }
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="qInput"){state.q=e.target.value;render();}
+  else if(e.target.id==="cmdInput")renderCmd(e.target.value);
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="citySel"){state.city=e.target.value;render();}
+  else if(e.target.id==="importFile"){
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    const rd=new FileReader();rd.onload=()=>{try{applyData(JSON.parse(rd.result));}catch(err){toast("JSON 解析失败，请确认文件完整");}};rd.readAsText(f,"utf-8");e.target.value="";
+  }
+});
+document.addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();state.cmdOpen?closeCmd():openCmd();}
+  if(e.key==="Escape"){closeCmd();closeSheet();}
+  if(e.key==="Enter"&&e.target.matches("[data-case]"))openSheet(e.target.dataset.case);
+});
+document.getElementById("btnSearch").addEventListener("click",openCmd);
+document.getElementById("sheetClose").addEventListener("click",closeSheet);
+document.getElementById("mask").addEventListener("click",()=>{closeSheet();closeCmd();});
+render();
+</script>
+</body>
+</html>
