@@ -24,5 +24,5 @@
 
 ## 更新方式
 
-本地每日 03:00 自动化任务执行采集 → 核验 → 结构化入库 → 重建 `gh-pages/` → commit & push 至本仓库 main 分支；
-`pages.yml` 在收到 push 后自动部署到 GitHub Pages。
+本地每日 03:00 自动化任务执行采集 → 核验 → 结构化入库 → 重建 `gh-pages/` → 通过 GitHub Contents API 同步至本仓库 main 分支；
+GitHub Pages 配置为 Deploy from a branch (main / root)，每次文件更新后自动重新发布。
