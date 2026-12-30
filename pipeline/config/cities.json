@@ -1,0 +1,1516 @@
+{
+  "version": "2.0",
+  "as_of": "2026-12-30",
+  "description": "QFLP/QDLP/QDII 试点城市监测清单（历史全量补录版）；片区按 GB/T 2260 归入所属市；coverage_level 区分独立政策与省域全域授权。",
+  "cities": [
+    {
+      "city_code": "3100",
+      "city_name": "上海市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP",
+        "QDLP",
+        "QDII"
+      ],
+      "key_districts": [
+        "临港新片区",
+        "浦东",
+        "黄浦",
+        "陆家嘴",
+        "外滩",
+        "北外滩"
+      ],
+      "official_domains": [
+        "shanghai.gov.cn",
+        "safe.gov.cn",
+        "amac.org.cn",
+        "gzw.sh.gov.cn"
+      ]
+    },
+    {
+      "city_code": "1101",
+      "city_name": "北京市",
+      "region": "华北",
+      "pilot_types": [
+        "QFLP",
+        "QDLP",
+        "QDII"
+      ],
+      "key_districts": [
+        "西城区",
+        "金融街"
+      ],
+      "official_domains": [
+        "beijing.gov.cn",
+        "jrj.beijing.gov.cn"
+      ]
+    },
+    {
+      "city_code": "4403",
+      "city_name": "深圳市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP",
+        "QDIE",
+        "QDII"
+      ],
+      "key_districts": [
+        "前海",
+        "蛇口",
+        "福田"
+      ],
+      "official_domains": [
+        "sz.gov.cn",
+        "qfzx.szft.gov.cn",
+        "szft.gov.cn"
+      ]
+    },
+    {
+      "city_code": "1200",
+      "city_name": "天津市",
+      "region": "华北",
+      "pilot_types": [
+        "QFLP",
+        "QDLP"
+      ],
+      "key_districts": [
+        "滨海新区",
+        "经开区",
+        "天津港保税区",
+        "滨海高新区",
+        "东疆综保区",
+        "中新天津生态城"
+      ],
+      "official_domains": [
+        "teda.gov.cn",
+        "tj.gov.cn",
+        "safe.gov.cn"
+      ]
+    },
+    {
+      "city_code": "6100",
+      "city_name": "陕西自贸试验区（西安）",
+      "region": "西北",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "西咸新区",
+        "空港新城",
+        "杨凌示范区"
+      ],
+      "official_domains": [
+        "fsa.shaanxi.gov.cn",
+        "jrb.xa.gov.cn",
+        "xafbapp.xiancn.com"
+      ]
+    },
+    {
+      "city_code": "3702",
+      "city_name": "青岛市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP",
+        "QDLP"
+      ],
+      "key_districts": [
+        "上合示范区"
+      ],
+      "official_domains": [
+        "jrb.qingdao.gov.cn",
+        "qingdao.gov.cn",
+        "safe.gov.cn"
+      ]
+    },
+    {
+      "city_code": "3205",
+      "city_name": "苏州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "狮山商务创新区",
+        "苏州高新区"
+      ],
+      "official_domains": [
+        "snd.gov.cn",
+        "suzhou.gov.cn"
+      ]
+    },
+    {
+      "city_code": "3202",
+      "city_name": "无锡市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "无锡高新区",
+        "新吴区"
+      ],
+      "official_domains": [
+        "wuxi.gov.cn"
+      ]
+    },
+    {
+      "city_code": "4301",
+      "city_name": "长沙市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "长沙经开区"
+      ],
+      "official_domains": [
+        "changsha.gov.cn"
+      ]
+    },
+    {
+      "city_code": "3304",
+      "city_name": "嘉兴市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "嘉兴国家高新区"
+      ],
+      "official_domains": [
+        "jiaxing.gov.cn"
+      ]
+    },
+    {
+      "city_code": "4502",
+      "city_name": "柳州市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "swj.liuzhou.gov.cn",
+        "liuzhou.gov.cn"
+      ]
+    },
+    {
+      "city_code": "全国",
+      "city_name": "全国（机构额度）",
+      "region": "全国",
+      "pilot_types": [
+        "QDII"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "safe.gov.cn",
+        "csrc.gov.cn"
+      ],
+      "note": "QDII 额度由 SAFE 按机构核准，非城市额度，不并入城市额度合计"
+    },
+    {
+      "city_code": "1301",
+      "city_name": "石家庄市",
+      "region": "华北",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "河北自贸试验区正定片区",
+        "正定县"
+      ],
+      "official_domains": [
+        "sjzzhbsq.gov.cn",
+        "sjz.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "正定片区QFLP试点，2025年10月发布；占河北自贸区QFLP额度95%以上"
+    },
+    {
+      "city_code": "1306",
+      "city_name": "保定市（雄安新区）",
+      "region": "华北",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "雄安新区",
+        "河北自贸试验区雄安片区"
+      ],
+      "official_domains": [
+        "xiongan.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "雄安新区按行政区划归属保定市，片区政策单列"
+    },
+    {
+      "city_code": "2101",
+      "city_name": "沈阳市",
+      "region": "东北",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "辽宁自贸试验区沈阳片区",
+        "沈河区"
+      ],
+      "official_domains": [
+        "ftz.shenyang.gov.cn",
+        "shenyang.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "东北地区首支QFLP基金落地城市"
+    },
+    {
+      "city_code": "2102",
+      "city_name": "大连市",
+      "region": "东北",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "大连自贸片区"
+      ],
+      "official_domains": [
+        "dl.gov.cn",
+        "mofcom.gov.cn"
+      ],
+      "coverage_level": "省域/国家试点扩围",
+      "note": "2025年纳入服务业扩大开放综合试点，深化QFLP试点"
+    },
+    {
+      "city_code": "3201",
+      "city_name": "南京市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP",
+        "QDLP"
+      ],
+      "key_districts": [
+        "江北新区",
+        "自贸试验区南京片区"
+      ],
+      "official_domains": [
+        "jrb.nanjing.gov.cn",
+        "nanjing.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2021年片区办法，2026年4月修订为全市办法"
+    },
+    {
+      "city_code": "3204",
+      "city_name": "常州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "常州高新区"
+      ],
+      "official_domains": [
+        "changzhou.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2022年5月施行QFLP试点办法"
+    },
+    {
+      "city_code": "3210",
+      "city_name": "扬州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "生态科技新城"
+      ],
+      "official_domains": [
+        "yangzhou.gov.cn",
+        "ydyl.jiangsu.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2022年9月出台试点办法，2023年12月首支基金落地"
+    },
+    {
+      "city_code": "3212",
+      "city_name": "泰州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "医药高新区",
+        "姜堰区",
+        "海陵区"
+      ],
+      "official_domains": [
+        "taizhou.gov.cn",
+        "taixing.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "泰商发〔2024〕11号，2025年升级推荐制"
+    },
+    {
+      "city_code": "3301",
+      "city_name": "杭州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "钱塘区",
+        "钱江新城"
+      ],
+      "official_domains": [
+        "hangzhou.gov.cn",
+        "zcom.zj.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "杭金管发〔2021〕55号；2025年服务业扩大开放综合试点城市"
+    },
+    {
+      "city_code": "3302",
+      "city_name": "宁波市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP",
+        "QDLP"
+      ],
+      "key_districts": [
+        "宁波片区",
+        "北仑区"
+      ],
+      "official_domains": [
+        "ningbo.gov.cn",
+        "nbjr.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "浙江省唯一QFLP+QDLP双资格城市；北仑余额制试点"
+    },
+    {
+      "city_code": "3303",
+      "city_name": "温州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "瓯江口产业集聚区"
+      ],
+      "official_domains": [
+        "wenzhou.gov.cn",
+        "zcom.zj.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2022年3月省政府批复开展QFLP试点"
+    },
+    {
+      "city_code": "3305",
+      "city_name": "湖州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "南太湖新区"
+      ],
+      "official_domains": [
+        "huzhou.gov.cn",
+        "zcom.zj.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2022年3月省政府批复开展QFLP试点"
+    },
+    {
+      "city_code": "3306",
+      "city_name": "绍兴市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shaoxing.gov.cn",
+        "zj.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "浙江省全省各市均已发布QFLP试点方案"
+    },
+    {
+      "city_code": "3307",
+      "city_name": "金华市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "jinhua.gov.cn",
+        "zj.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "浙政办函〔2025〕46号批复同意开展QFLP试点"
+    },
+    {
+      "city_code": "3308",
+      "city_name": "衢州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "qz.gov.cn",
+        "zj.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "浙政办函〔2025〕46号批复；衢政办发〔2025〕29号"
+    },
+    {
+      "city_code": "3309",
+      "city_name": "舟山市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "普陀区块",
+        "岱山区块"
+      ],
+      "official_domains": [
+        "zhoushan.gov.cn",
+        "zcom.zj.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2022年已开展试点，2025年普陀/岱山各自发文"
+    },
+    {
+      "city_code": "3310",
+      "city_name": "台州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "zj.gov.cn",
+        "taizhou.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "浙江省全省各市均已发布QFLP试点方案"
+    },
+    {
+      "city_code": "3311",
+      "city_name": "丽水市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "zj.gov.cn",
+        "lishui.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "浙江省全省各市均已发布QFLP试点方案"
+    },
+    {
+      "city_code": "3401",
+      "city_name": "合肥市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "安徽自贸试验区合肥片区"
+      ],
+      "official_domains": [
+        "ah.gov.cn",
+        "ahjr.ah.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "皖金〔2022〕8号；2025年QFLP余额管理推广城市"
+    },
+    {
+      "city_code": "3402",
+      "city_name": "芜湖市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "安徽自贸试验区芜湖片区"
+      ],
+      "official_domains": [
+        "ah.gov.cn",
+        "ahjr.ah.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "皖金〔2022〕8号明确合肥、芜湖、蚌埠三市先行先试"
+    },
+    {
+      "city_code": "3403",
+      "city_name": "蚌埠市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "安徽自贸试验区蚌埠片区"
+      ],
+      "official_domains": [
+        "ah.gov.cn",
+        "ahjr.ah.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "皖金〔2022〕8号；蚌埠片区另行出台实施细则"
+    },
+    {
+      "city_code": "3501",
+      "city_name": "福州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "平潭综合实验区",
+        "福州新区"
+      ],
+      "official_domains": [
+        "fuzhou.gov.cn",
+        "pingtan.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "平潭2018年QFLP办法；福州2025年纳入QFLP余额管理推广"
+    },
+    {
+      "city_code": "3502",
+      "city_name": "厦门市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "厦门自贸片区"
+      ],
+      "official_domains": [
+        "xmjrb.gov.cn",
+        "xiamen.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2025年纳入QFLP余额管理推广；截至最新文件尚未获批QDLP"
+    },
+    {
+      "city_code": "3701",
+      "city_name": "济南市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "山东自贸试验区济南片区"
+      ],
+      "official_domains": [
+        "shandong.gov.cn",
+        "jinan.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "山东首批QFLP自贸片区之一，2022年扩至全省16市"
+    },
+    {
+      "city_code": "3703",
+      "city_name": "淄博市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "鲁商函〔2022〕61号明确试点扩大到山东全省16市"
+    },
+    {
+      "city_code": "3704",
+      "city_name": "枣庄市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "鲁商函〔2022〕61号明确试点扩大到山东全省16市"
+    },
+    {
+      "city_code": "3705",
+      "city_name": "东营市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "鲁商函〔2022〕61号明确试点扩大到山东全省16市"
+    },
+    {
+      "city_code": "3706",
+      "city_name": "烟台市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "山东自贸试验区烟台片区"
+      ],
+      "official_domains": [
+        "yantai.gov.cn",
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "烟金监字〔2023〕49号，山东首批三片区之一"
+    },
+    {
+      "city_code": "3707",
+      "city_name": "潍坊市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "weifang.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2022年6月27日市政府办公室印发QFLP试点通知"
+    },
+    {
+      "city_code": "3708",
+      "city_name": "济宁市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "jining.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "济商务字〔2022〕91号QFLP试点暂行办法"
+    },
+    {
+      "city_code": "3709",
+      "city_name": "泰安市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "鲁商函〔2022〕61号明确试点扩大到山东全省16市"
+    },
+    {
+      "city_code": "3710",
+      "city_name": "威海市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "鲁商函〔2022〕61号明确试点扩大到山东全省16市"
+    },
+    {
+      "city_code": "3711",
+      "city_name": "日照市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "鲁商函〔2022〕61号明确试点扩大到山东全省16市"
+    },
+    {
+      "city_code": "3713",
+      "city_name": "临沂市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "鲁商函〔2022〕61号明确试点扩大到山东全省16市"
+    },
+    {
+      "city_code": "3714",
+      "city_name": "德州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "鲁商函〔2022〕61号明确试点扩大到山东全省16市"
+    },
+    {
+      "city_code": "3715",
+      "city_name": "聊城市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "鲁商函〔2022〕61号明确试点扩大到山东全省16市"
+    },
+    {
+      "city_code": "3716",
+      "city_name": "滨州市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "鲁商函〔2022〕61号明确试点扩大到山东全省16市"
+    },
+    {
+      "city_code": "3717",
+      "city_name": "菏泽市",
+      "region": "华东",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "shandong.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "菏商务〔2022〕33号QFLP试点实施方案"
+    },
+    {
+      "city_code": "4201",
+      "city_name": "武汉市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "湖北自贸试验区武汉片区",
+        "东湖高新区"
+      ],
+      "official_domains": [
+        "wuhan.gov.cn",
+        "wehdz.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2020年试行办法，2023年武汉片区新办法"
+    },
+    {
+      "city_code": "4302",
+      "city_name": "株洲市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4303",
+      "city_name": "湘潭市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4304",
+      "city_name": "衡阳市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4305",
+      "city_name": "邵阳市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4306",
+      "city_name": "岳阳市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4307",
+      "city_name": "常德市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4308",
+      "city_name": "张家界市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4309",
+      "city_name": "益阳市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4310",
+      "city_name": "郴州市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4311",
+      "city_name": "永州市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4312",
+      "city_name": "怀化市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4313",
+      "city_name": "娄底市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "4331",
+      "city_name": "湘西土家族苗族自治州",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "hunan.gov.cn",
+        "ftz.hunan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2025年12月湖南操作指引取消试点区域限制，覆盖全省各市州"
+    },
+    {
+      "city_code": "3607",
+      "city_name": "赣州市",
+      "region": "华中",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "赣州经开区"
+      ],
+      "official_domains": [
+        "ganzhou.gov.cn",
+        "jxjr.jiangxi.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2021年12月江西首个QFLP试点政策；中部六省首个落地"
+    },
+    {
+      "city_code": "4401",
+      "city_name": "广州市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP",
+        "QDLP"
+      ],
+      "key_districts": [
+        "南沙新区片区",
+        "广州自贸片区"
+      ],
+      "official_domains": [
+        "gz.gov.cn",
+        "jrjgj.gz.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "穗金融规字〔2022〕1号QFLP；广东QDLP审批权下放地市"
+    },
+    {
+      "city_code": "4404",
+      "city_name": "珠海市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP",
+        "QDLP"
+      ],
+      "key_districts": [
+        "横琴粤澳深度合作区",
+        "横琴新区"
+      ],
+      "official_domains": [
+        "zhuhai.gov.cn",
+        "hengqin.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2018年大湾区首个QFLP地级市；横琴2021年QFLP办法+QDLP下放"
+    },
+    {
+      "city_code": "4406",
+      "city_name": "佛山市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "foshan.gov.cn",
+        "fsjrj.foshan.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "佛金融〔2020〕33号工作指引"
+    },
+    {
+      "city_code": "4419",
+      "city_name": "东莞市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "松山湖"
+      ],
+      "official_domains": [
+        "dg.gov.cn",
+        "jrj.dg.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "东金〔2021〕74号，2024年修订为东金管〔2024〕5号"
+    },
+    {
+      "city_code": "4501",
+      "city_name": "南宁市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "广西自贸试验区南宁片区",
+        "五象新区"
+      ],
+      "official_domains": [
+        "nanning.gov.cn",
+        "gxjr.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2021年1月南宁片区QFLP暂行办法，全国首创推荐制"
+    },
+    {
+      "city_code": "4503",
+      "city_name": "桂林市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "gxzf.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2023年10月QFLP试点拓展至广西全域"
+    },
+    {
+      "city_code": "4504",
+      "city_name": "梧州市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "gxzf.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2023年10月QFLP试点拓展至广西全域"
+    },
+    {
+      "city_code": "4505",
+      "city_name": "北海市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "gxzf.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2023年10月QFLP试点拓展至广西全域"
+    },
+    {
+      "city_code": "4506",
+      "city_name": "防城港市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "gxzf.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2023年10月QFLP试点拓展至广西全域"
+    },
+    {
+      "city_code": "4507",
+      "city_name": "钦州市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "钦州港片区",
+        "中马钦州产业园区"
+      ],
+      "official_domains": [
+        "qzftz.gxzf.gov.cn",
+        "zmqzcyyq.gxzf.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2021年7月钦州港片区暂行办法，广西首单QFLP落地"
+    },
+    {
+      "city_code": "4508",
+      "city_name": "贵港市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "gxzf.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2023年10月QFLP试点拓展至广西全域"
+    },
+    {
+      "city_code": "4509",
+      "city_name": "玉林市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "gxzf.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2023年10月QFLP试点拓展至广西全域"
+    },
+    {
+      "city_code": "4510",
+      "city_name": "百色市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "gxzf.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2023年10月QFLP试点拓展至广西全域"
+    },
+    {
+      "city_code": "4511",
+      "city_name": "贺州市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "gxzf.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2023年10月QFLP试点拓展至广西全域"
+    },
+    {
+      "city_code": "4512",
+      "city_name": "河池市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "gxzf.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2023年10月QFLP试点拓展至广西全域"
+    },
+    {
+      "city_code": "4513",
+      "city_name": "来宾市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "gxzf.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2023年10月QFLP试点拓展至广西全域"
+    },
+    {
+      "city_code": "4514",
+      "city_name": "崇左市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [],
+      "official_domains": [
+        "gxzf.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "2023年10月QFLP试点拓展至广西全域"
+    },
+    {
+      "city_code": "4601",
+      "city_name": "海口市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP",
+        "QDLP"
+      ],
+      "key_districts": [
+        "海南自由贸易港"
+      ],
+      "official_domains": [
+        "hainan.gov.cn",
+        "jrj.hainan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "海南省2020年QFLP全省办法+2021年QDLP试点50亿美元"
+    },
+    {
+      "city_code": "4602",
+      "city_name": "三亚市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP",
+        "QDLP"
+      ],
+      "key_districts": [
+        "三亚中央商务区"
+      ],
+      "official_domains": [
+        "sanya.gov.cn",
+        "jrj.hainan.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "海南全省QFLP/QDLP；三亚中央商务区QDLP管理人12家、额度10.53亿美元"
+    },
+    {
+      "city_code": "4604",
+      "city_name": "儋州市",
+      "region": "华南",
+      "pilot_types": [
+        "QFLP",
+        "QDLP"
+      ],
+      "key_districts": [
+        "洋浦经济开发区"
+      ],
+      "official_domains": [
+        "danzhou.gov.cn",
+        "hnftp.gov.cn",
+        "jrj.hainan.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "洋浦为全国首个QFLP余额管理制试点区域"
+    },
+    {
+      "city_code": "5000",
+      "city_name": "重庆市",
+      "region": "西南",
+      "pilot_types": [
+        "QFLP",
+        "QDLP"
+      ],
+      "key_districts": [
+        "两江新区",
+        "重庆自贸片区"
+      ],
+      "official_domains": [
+        "cq.gov.cn",
+        "jrjgj.cq.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "中西部首个QDLP试点，2020-12-28获批50亿美元总额度"
+    },
+    {
+      "city_code": "5101",
+      "city_name": "成都市",
+      "region": "西南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "四川自贸试验区成都片区"
+      ],
+      "official_domains": [
+        "chengdu.gov.cn",
+        "jr.chengdu.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2023年2月六部门联合印发QFLP试点管理办法"
+    },
+    {
+      "city_code": "5201",
+      "city_name": "贵阳市",
+      "region": "西南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "贵阳综合保税区"
+      ],
+      "official_domains": [
+        "guizhou.gov.cn",
+        "fgw.guizhou.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "2017年10月贵州QFLP暂行办法，贵阳综保区先行"
+    },
+    {
+      "city_code": "5301",
+      "city_name": "昆明市",
+      "region": "西南",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "昆明经开区",
+        "中国(云南)自贸试验区昆明片区"
+      ],
+      "official_domains": [
+        "kunming.gov.cn"
+      ],
+      "coverage_level": "独立政策",
+      "note": "昆地金〔2025〕28号延长市级暂行办法；昆经开〔2025〕22号实施细则"
+    },
+    {
+      "city_code": "6501",
+      "city_name": "乌鲁木齐市",
+      "region": "西北",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "中国(新疆)自由贸易试验区乌鲁木齐片区"
+      ],
+      "official_domains": [
+        "xinjiang.gov.cn",
+        "jrjgj.xinjiang.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "新疆QFLP办法2025-06-15施行，覆盖自治区与兵团全境"
+    },
+    {
+      "city_code": "6531",
+      "city_name": "喀什地区",
+      "region": "西北",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "中国(新疆)自由贸易试验区喀什片区"
+      ],
+      "official_domains": [
+        "xinjiang.gov.cn",
+        "jrjgj.xinjiang.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "新疆QFLP办法覆盖全境，鼓励自贸片区先行"
+    },
+    {
+      "city_code": "6540",
+      "city_name": "伊犁哈萨克自治州（霍尔果斯）",
+      "region": "西北",
+      "pilot_types": [
+        "QFLP"
+      ],
+      "key_districts": [
+        "中国(新疆)自由贸易试验区霍尔果斯片区"
+      ],
+      "official_domains": [
+        "xinjiang.gov.cn",
+        "jrjgj.xinjiang.gov.cn"
+      ],
+      "coverage_level": "省域全域授权",
+      "note": "新疆QFLP办法覆盖全境，鼓励自贸片区先行"
+    }
+  ],
+  "keywords": {
+    "QFLP": [
+      "QFLP",
+      "合格境外有限合伙人",
+      "外商投资股权投资",
+      "试点额度",
+      "余额管理"
+    ],
+    "QDLP": [
+      "QDLP",
+      "合格境内有限合伙人",
+      "对外投资试点额度"
+    ],
+    "QDII": [
+      "QDII",
+      "合格境内机构投资者",
+      "投资额度审批情况表"
+    ]
+  },
+  "source_whitelist": [
+    "gov.cn",
+    "safe.gov.cn",
+    "csrc.gov.cn",
+    "amac.org.cn",
+    "pbc.gov.cn",
+    "stcn.com",
+    "xinhuanet.com",
+    "bjd.com.cn",
+    "jiemian.com",
+    "jjckb.cn"
+  ]
+}
