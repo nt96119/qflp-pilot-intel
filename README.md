@@ -1,6 +1,6 @@
 # 全国 QFLP / QDLP / QDII 试点情报工作台
 
-每日 03:00（UTC+8）自动更新的公开情报静态站点，由 AI 工作台搭建专家团生成。
+每日北京时间 02:57 由 GitHub Actions 全云端自动更新的公开情报静态站点，由 AI 工作台搭建专家团生成。
 
 ## 入口
 
@@ -24,5 +24,5 @@
 
 ## 更新方式
 
-本地每日 03:00 自动化任务执行采集 → 核验 → 结构化入库 → 重建 `gh-pages/` → 通过 GitHub Contents API 同步至本仓库 main 分支；
-GitHub Pages 配置为 Deploy from a branch (main / root)，每次文件更新后自动重新发布。
+GitHub Actions 每日北京时间 02:57（cron `57 18 * * *` UTC）全自动执行抓取 → 核验分级 → 增量合并 → 重建站点 → 提交 main 分支；
+本地电脑关机不影响更新。GitHub Pages 配置为 Deploy from a branch (main / root)，每次提交后自动重新发布。
