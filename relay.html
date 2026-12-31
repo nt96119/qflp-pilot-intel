@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<title>试点情报工作台 · 访问中转</title>
+<style>
+  :root{
+    --ink:#0F2540; --ink-2:#3D5773; --muted:#7A8DA1;
+    --bg:#F5F7FA; --card:#FFFFFF; --line:#E3E9F0;
+    --accent:#16425B; --accent-press:#0F2540; --warn-bg:#FFF7EC; --warn:#9A6B1F;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink);
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .card{
+    width:100%; max-width:430px; background:var(--card);
+    border:1px solid var(--line); border-radius:18px; padding:28px 24px 20px;
+    box-shadow:0 10px 30px rgba(15,37,64,.06);
+  }
+  .brand{display:flex; align-items:center; gap:10px; margin-bottom:14px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+  .brand span{font-size:13px;letter-spacing:.12em;color:var(--muted)}
+  h1{font-size:19px;line-height:1.45;font-weight:700;margin-bottom:8px}
+  .sub{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:22px}
+  .btn{
+    display:flex; flex-direction:column; gap:3px; width:100%;
+    padding:15px 18px; border-radius:14px; margin-bottom:12px;
+    text-decoration:none; transition:transform .12s ease, background .12s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn .t{font-size:15px;font-weight:700}
+  .btn .s{font-size:12px;line-height:1.5;opacity:.72}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:active{background:var(--accent-press)}
+  .btn-primary.disabled{background:#B9C4CF;cursor:not-allowed}
+  .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .tip{
+    background:var(--warn-bg); color:var(--warn); border-radius:12px;
+    padding:12px 14px; font-size:12.5px; line-height:1.7; margin-top:6px;
+  }
+  .tip b{font-weight:700}
+  .foot{margin-top:16px;font-size:11px;color:var(--muted);line-height:1.7;text-align:center}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><i class="dot"></i><span>QFLP · QDLP · QDII INTEL</span></div>
+  <h1>全国 QFLP / QDLP / QDII<br>试点情报工作台</h1>
+  <p class="sub">公开政策额度 · 落地案例 · 主体明细 · 来源证据链<br>微信内打开请选择下方通道。</p>
+
+  <a class="btn btn-primary" id="btn-primary" href="#" rel="noopener">
+    <span class="t">进入工作台 · 主通道（腾讯云）</span>
+    <span class="s" id="primary-sub">点击跳转到腾讯云 CloudBase 站点</span>
+  </a>
+
+  <a class="btn btn-ghost" id="btn-backup" href="mobile.html" rel="noopener">
+    <span class="t">备用通道 · GitHub Pages</span>
+    <span class="s">随身版（单页轻量，弱网更稳）</span>
+  </a>
+
+  <div class="tip">
+    <b>微信内无法打开？</b>点右上角「···」→ 选择「<b>在浏览器打开</b>」；若提示被拦截，请稍后重试或使用备用通道。
+  </div>
+
+  <p class="foot">数据来自公开政策文件与官方披露 · 不构成投资建议</p>
+</main>
+
+<script>
+  /* ====== 部署完成后只需改这一行 ======
+   * 把 DEFAULT_PRIMARY 改成你的 CloudBase 默认域名，例如：
+   * var DEFAULT_PRIMARY = "https://xxx-yyy.tcloudbaseapp.com/index.html";
+   * 改完把本文件重新上传到 CloudBase 与 GitHub Pages 即可。
+   * 也支持运行时传参中转：relay.html?to=https://...  */
+  var DEFAULT_PRIMARY = "";
+
+  var p = new URLSearchParams(location.search).get("to") || DEFAULT_PRIMARY;
+  var btn = document.getElementById("btn-primary");
+  if (p) {
+    btn.href = p;
+  } else {
+    btn.classList.add("disabled");
+    btn.removeAttribute("href");
+    document.getElementById("primary-sub").textContent = "主通道部署中：部署 CloudBase 后在文件内填入默认域名";
+  }
+</script>
+</body>
+</html>
