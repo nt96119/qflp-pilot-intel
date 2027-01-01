@@ -442,6 +442,7 @@ const NAV = [
  {group:'DATA · 核心数据'},
  {id:'policy',label:'政策与额度',icon:'i-landmark',badge:()=>DATA.policies.length},
  {id:'cases',label:'落地案例库',icon:'i-layers',badge:()=>DATA.cases.length},
+ {id:'cases-lib',label:'案例筛选与登记',icon:'i-layers',href:'cases.html'},
  {id:'entities',label:'主体图谱',icon:'i-network',badge:()=>DATA.entities.length},
  {group:'OPERATIONS · 运营与分发'},
  {id:'analysis',label:'行业与城市',icon:'i-chart'},
@@ -504,6 +505,10 @@ function toast(msg, kind='info'){
 function renderNav(){
   $('#navList').innerHTML = NAV.map(n=> n.group
     ? `<div class="nav-group-title">${esc(n.group)}</div>`
+    : n.href
+    ? `<a class="nav-item" href="${esc(n.href)}" title="${esc(n.label)}">
+         <svg class="icon"><use href="#${n.icon}"/></svg><span class="nav-label">${esc(n.label)}</span>
+       </a>`
     : `<button class="nav-item ${state.view===n.id?'is-active':''}" data-nav="${n.id}" aria-current="${state.view===n.id?'page':'false'}" title="${esc(n.label)}">
          <svg class="icon"><use href="#${n.icon}"/></svg><span class="nav-label">${esc(n.label)}</span>
          ${n.badge?`<span class="nav-badge ${n.badgeCls||''}">${esc(n.badge())}</span>`:''}
@@ -747,7 +752,7 @@ function renderCases(){
   const k=calcKPIs();
   const rows=sortRows(k.c);
   return `<div class="page-head"><div><h1 class="page-title">${VIEW_META.cases[0]}</h1><div class="page-sub">${VIEW_META.cases[1]}</div></div>
-    <div class="page-head-actions"><button class="btn btn-secondary btn-sm" data-act="export"><svg class="icon"><use href="#i-download"/></svg>导出 CSV</button></div></div>
+    <div class="page-head-actions"><a class="btn btn-accent btn-sm" href="cases.html">按 GP / 全国地级市筛选 · 登记合作意向 →</a><button class="btn btn-secondary btn-sm" data-act="export"><svg class="icon"><use href="#i-download"/></svg>导出 CSV</button></div></div>
    <div class="kpi-grid">
     ${kpiCard('累计落地案例', k.c.length, '个', `<span class="delta-up">▲ ${k.c.filter(x=>x.verification_status==='已核验').length} 已核验</span>`, 'T02', 'M-006')}
     ${kpiCard('已披露规模合计', num(k.disclosedSum,2), '亿元', '<span class="delta-flat">仅已披露部分</span>', `${k.c.length-k.disclosed.length} 起未披露`, 'M-007')}
@@ -1062,7 +1067,7 @@ function exportBrief(){
 }
 
 document.addEventListener('click', e=>{
-  const nav=e.target.closest('[data-nav]'); if(nav){state.view=nav.dataset.nav; $('#distDropdown').classList.remove('is-open'); render(); window.scrollTo(0,0); return;}
+  const nav=e.target.closest('[data-nav]'); if(nav){ if(nav.dataset.href) return; state.view=nav.dataset.nav; $('#distDropdown').classList.remove('is-open'); render(); window.scrollTo(0,0); return;}
   const dt=e.target.closest('[data-type]'); if(dt){state.type=dt.dataset.type; render(); return;}
   const dr=e.target.closest('[data-role]'); if(dr){state.role=dr.dataset.role; render(); return;}
   const clr=e.target.closest('[data-clear]'); if(clr){const k=clr.dataset.clear; if(k==='q')state.q=''; else state[k]='ALL'; render(); return;}
