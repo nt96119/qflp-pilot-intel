@@ -374,7 +374,7 @@ function caseCard(c){
     '<div class="item-bottom"><div>'+pairAmt(c.fund_size_cny_100m,c.fund_size_usd_100m)+'</div><span class="note">主体 '+n+' 条 · 点击下钻 ›</span></div></div>';
 }
 function viewCases(){
-  let h='<div class="view-head"><div><h1 class="view-title">落地案例库</h1><div class="view-sub">点击案例卡片下钻 GP / LP / 被投企业明细与来源</div></div></div>';
+  let h='<div class="view-head"><div><h1 class="view-title">落地案例库</h1><div class="view-sub">点击案例卡片下钻 GP / LP / 被投企业明细与来源</div></div><a class="btn btn-sm" href="cases.html">筛选 / 登记 →</a></div>';
   h+=filterBar(false);
   const rows=(DATA.cases||[]).filter(matchCommon).sort((a,b)=>String(b.announced_date).localeCompare(String(a.announced_date)));
   h+='<div class="filter-meta"><span>共 '+rows.length+' 起案例（已核验 '+rows.filter(x=>x.verification_status==="已核验").length+' 起）</span><button class="btn btn-sm" data-act="resetFilter">重置筛选</button></div>';
@@ -408,6 +408,7 @@ function viewEntity(){
 function viewMore(){
   const s=stats();
   let h='<div class="view-head"><div><h1 class="view-title">更多功能</h1><div class="view-sub">日报、来源、口径、更新包与未来扩展</div></div></div>';
+  h+='<div class="card"><div class="card-h"><span class="card-t">案例筛选与合作意向</span></div><div class="card-b" style="padding:6px 13px"><a class="cmd-item" href="cases.html"><span style="flex:1">按 GP / 全国地级市筛选案例 · 登记合作意向</span><span class="note">›</span></a></div></div>';
   h+='<div class="card"><div class="card-h"><span class="card-t">情报与核验</span></div><div class="card-b" style="padding:6px 13px">'+
     SUBVIEWS.map((v,i)=>'<button class="cmd-item" data-nav="'+v.id+'" style="border-bottom:'+(i<SUBVIEWS.length-1?'1px solid var(--border-subtle)':"0")+'"><span style="flex:1">'+v.label+'</span><span class="note">›</span></button>').join("")+'</div></div>';
   h+='<div class="card"><div class="card-h"><span class="card-t">零服务器使用指引</span><span class="badge badge-ok">离线可用</span></div><div class="card-b note">'+
