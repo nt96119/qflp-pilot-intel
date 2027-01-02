@@ -29,8 +29,9 @@ TRACKING = {"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content
             "spm", "from", "ref", "share_token", "fbclid", "gclid"}
 OFFICIAL_SUFFIX = (".gov.cn", ".safe.gov.cn", ".ndrc.gov.cn", ".pbc.gov.cn",
                    ".csrc.gov.cn", ".amac.org.cn", ".gov.hk", ".gov.mo")
-KEYWORDS = ("QFLP", "QDLP", "QDIE", "QDII", "合格境外有限合伙人", "合格境内有限合伙人",
-            "合格境内机构投资者", "合格境内投资企业")
+KEYWORDS = ("QFLP", "QDLP", "QDIE", "QDII", "QFII", "RQFII", "合格境外有限合伙人", "合格境内有限合伙人",
+            "合格境内机构投资者", "合格境内投资企业", "境外上市", "境外放款", "境外贷款",
+            "跨境投融资", "离岸金融")
 POLICY_WORDS = ("办法", "试点", "通知", "批复", "细则", "政策", "额度", "意见",
                 "指引", "公告", "管理", "实施方案", "扩容", "增发")
 CASE_WORDS = ("落地", "设立", "备案", "首单", "签约", "基金", "投资", "获批")
@@ -135,6 +136,42 @@ def clean_text(s):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s or "")).strip()
 
 
+# 官网静态列表页结构：外汇局政策法规/要闻发布（li > dt > a[title=完整标题] + <dd>YYYY-MM-DD</dd>）
+SAFE_LIST_RE = re.compile(
+    r'<dt\s*>\s*<a\s+href="([^"]+)"[^>]*?title="([^"]{4,200})"[^>]*>.*?</dt>\s*<dd>\s*(20\d{2}-\d{2}-\d{2})\s*</dd>',
+    re.S)
+
+
+def extract_html_list(feed, html, base):
+    """官网静态列表页直采（非核心通道，解析失败不影响主链路）。"""
+    items = []
+    for href, title, pub in SAFE_LIST_RE.findall(html):
+        t = clean_text(title)
+        u = urllib.parse.urljoin(base, href)
+        if t and u:
+            items.append({"title": t, "url": u, "publish_date": pub,
+                          "summary": "", "source_name": feed["name"], "publisher_url": "",
+                          "channel": feed["id"]})
+    return items
+
+
+def extract_json_list(feed, raw):
+    """官网 JSON 数据接口直采：证监会 /searchList/{channelid}（title/url/publishedTimeStr）。"""
+    items = []
+    obj = json.loads(raw.decode("utf-8"))
+    for it in (obj.get("data") or {}).get("results") or []:
+        t = clean_text(it.get("title") or "")
+        u = (it.get("url") or "").strip()
+        if u.startswith("//"):
+            u = "https:" + u
+        pub = parse_date((it.get("publishedTimeStr") or "").strip())
+        if t and u:
+            items.append({"title": t, "url": u, "publish_date": pub or "",
+                          "summary": "", "source_name": feed["name"], "publisher_url": "",
+                          "channel": feed["id"]})
+    return items
+
+
 def fetch_feed(feed, cfg):
     url = feed["url"]
     if "{query}" in url:
@@ -156,6 +193,10 @@ def fetch_feed(feed, cfg):
                 items.append({"title": title, "url": link, "publish_date": pub or "",
                               "summary": desc, "source_name": src_name, "publisher_url": src_url,
                               "channel": feed["id"]})
+    elif kind == "html_list":
+        items = extract_html_list(feed, raw.decode("utf-8", "replace"), url)
+    elif kind == "json_api":
+        items = extract_json_list(feed, raw)
     elif kind == "gdelt":
         obj = json.loads(raw.decode("utf-8"))
         for a in obj.get("articles", []):
