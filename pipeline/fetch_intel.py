@@ -15,6 +15,7 @@ import io
 import json
 import os
 import re
+import socket
 import sys
 import time
 import urllib.error
@@ -23,6 +24,17 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+
+# GitHub Actions runner 无 IPv6 出口：部分政府网站（青岛/重庆等）为双栈域名，
+# DNS 返回 AAAA 优先时 connect 报 Network is unreachable。统一强制 IPv4 解析。
+_orig_getaddrinfo = socket.getaddrinfo
+
+
+def _ipv4_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+    return _orig_getaddrinfo(host, port, socket.AF_INET, type, proto, flags)
+
+
+socket.getaddrinfo = _ipv4_getaddrinfo
 
 CST = timezone(timedelta(hours=8))
 UA = "qflp-intel-bot/1.0 (+public-data; GitHub Actions)"
