@@ -1,0 +1,128 @@
+name: Daily QFLP/QDLP/QDII Intel
+
+# GitHub Actions schedule cron 恒为 UTC：18:57 UTC = 次日 02:57 北京时间(UTC+8)
+# 看门狗 19:27 UTC = 次日 03:27 北京时间，仅在主任务被跳过时补跑，已更新则秒退
+on:
+  schedule:
+    - cron: '57 18 * * *'
+    - cron: '27 19 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 运行模式
+        required: true
+        default: full
+        type: choice
+        options: [full, dry_run]
+      target_date:
+        description: 业务日期（北京时间 YYYY-MM-DD，留空取当天）
+        required: false
+        type: string
+      force_commit:
+        description: 即使无文件变化也强制提交
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qflp-daily-intel
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Shanghai
+  PYTHONIOENCODING: utf-8
+  # 仓库 Variables: QFLP_FULL_CITY_SCAN=1 时每日全量扫描全国 341 地级市；
+  # 默认值为 1（每日全量），如需回退 7 天分片滚动可设变量为 0
+  QFLP_FULL_CITY_SCAN: ${{ vars.QFLP_FULL_CITY_SCAN || '1' }}
+
+jobs:
+  daily-intel:
+    runs-on: ubuntu-latest
+    # 全量扫描日需请求 13 个全国通道 + 341 个地级市定向通道（8 并发），20 分钟余量防超时
+    timeout-minutes: 40
+    steps:
+      - name: 检出 main 分支
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: 准备 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 计算北京时间业务日期
+        id: date
+        run: |
+          D="$(python -c 'from datetime import datetime,timezone,timedelta; print(datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d"))')"
+          T="${{ inputs.target_date || '' }}"
+          if [ -n "$T" ]; then D="$T"; fi
+          echo "beijing_date=$D" >> "$GITHUB_ENV"
+          echo "date=$D" >> "$GITHUB_OUTPUT"
+
+      - name: 幂等守卫（看门狗 / 已更新则跳过）
+        id: guard
+        run: |
+          AS_OF="$(python -c 'import json;print(json.load(open("data/latest.json"))["meta"]["as_of"])')"
+          if [ "$AS_OF" = "$beijing_date" ] && [ "${{ inputs.force_commit }}" != "true" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "今日 $beijing_date 已更新，跳过本次运行。" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 云端抓取 → 核验分级 → 增量合并 → 渲染 → 硬闸门校验
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          QFLP_RUN_DIR: ${{ runner.temp }}/qflp-build
+        run: |
+          MODE="${{ inputs.mode || 'full' }}"
+          python pipeline/run_cloud.py --mode "$MODE" --trigger "${{ github.event_name }}" --target-date "$beijing_date"
+
+      - name: 提交并推送 main（触发 Pages 从 main/root 自动重建）
+        if: steps.guard.outputs.skip != 'true' && (github.event_name == 'schedule' || inputs.mode == 'full')
+        id: push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet && [ "${{ inputs.force_commit }}" != "true" ]; then
+            echo "NO_OP：产物与线上一致，跳过提交与部署。" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore: daily intel $beijing_date (02:57 CST)"
+            git push || { git pull --rebase && git push; }
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 校验线上 Pages 数据已刷新
+        if: steps.push.outputs.changed == 'true'
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS "https://nt96119.github.io/qflp-pilot-intel/data/latest.json?t=$(date +%s)" \
+              | python -c 'import json,sys; d=json.load(sys.stdin); assert d["meta"]["as_of"]==sys.argv[1], d["meta"]["as_of"]; print("Pages verified:", d["meta"]["batch_id"])' "$beijing_date"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::warning::Pages 未在预期时间内刷新，请检查仓库 Settings → Pages (main / root)"
+
+      - name: 上传待审队列与调试产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: intel-debug-${{ github.run_id }}
+          path: ${{ runner.temp }}/qflp-build
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: 失败告警
+        if: failure()
+        run: |
+          echo "任务失败：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+          gh issue create --title "[${{ env.beijing_date }}] 定时情报任务失败" --body "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
