@@ -3,7 +3,16 @@
   "description": "GitHub Actions 云端公开情报抓取通道（纯标准库，免密钥）",
   "timeout": 15,
   "retries": 1,
-  "max_workers": 6,
+  "max_workers": 8,
+  "city_scan": {
+    "enabled": true,
+    "shards": 7,
+    "query_template": "\"{city}\" (QFLP OR QDLP OR 合格境外有限合伙人 OR 外商投资股权投资)",
+    "url": "https://www.bing.com/news/search?q={query}&format=rss&setlang=zh-cn&cc=CN",
+    "kind": "rss",
+    "core": false,
+    "note": "全国341地级市分片定向巡检：默认7天一轮全覆盖；设 QFLP_FULL_CITY_SCAN=1 可单日全量扫描"
+  },
   "feeds": [
     {"id": "bing_qflp", "name": "Bing News RSS · QFLP", "kind": "rss", "core": true,
      "query": "QFLP 试点", "url": "https://www.bing.com/news/search?q={query}&format=rss&setlang=zh-cn&cc=CN"},
