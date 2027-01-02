@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "description": "GitHub Actions 云端公开情报抓取通道（纯标准库，免密钥）；2027-01-02 起 Bing News RSS 失效改走 Google News RSS，新增官网直采（外汇局/证监会）与试点城市金融局栏目直采（沪京深穗渝青苏，通用列表页解析）",
+  "description": "GitHub Actions 云端公开情报抓取通道（纯标准库，免密钥）；2027-01-02 起 Bing News RSS 失效改走 Google News RSS，新增官网直采（外汇局/证监会/发改委/中基协）与试点城市金融局栏目直采（沪京穗，通用列表页解析）；青岛渝深苏因站点拦截海外 IP 暂不可用",
   "timeout": 20,
   "retries": 2,
   "max_workers": 6,
@@ -69,6 +69,14 @@
     {"id": "qd_jrdt", "name": "青岛市金融办 · 金融动态", "kind": "html_list", "core": false,
      "query": "", "url": "https://jrb.qingdao.gov.cn/jrdt/"},
     {"id": "suzhou_tzgg", "name": "苏州市金融办 · 通知公告", "kind": "html_list", "core": false,
-     "query": "", "url": "https://jrjgj.suzhou.gov.cn/szdfjr/tzgg/"}
+     "query": "", "url": "https://jrjgj.suzhou.gov.cn/szdfjr/tzgg/"},
+    {"id": "ndrc_tzgg", "name": "国家发展改革委 · 通知公告", "kind": "html_list", "core": false,
+     "query": "", "url": "https://www.ndrc.gov.cn/xwdt/tzgg/"},
+    {"id": "ndrc_xwfb", "name": "国家发展改革委 · 新闻发布", "kind": "html_list", "core": false,
+     "query": "", "url": "https://www.ndrc.gov.cn/xwdt/xwfb/"},
+    {"id": "amac_tzgg", "name": "中基协 · 通知公告", "kind": "html_list", "core": false,
+     "query": "", "url": "https://www.amac.org.cn/xwfb/tzgg/"},
+    {"id": "amac_hydt", "name": "中基协 · 行业动态", "kind": "html_list", "core": false,
+     "query": "", "url": "https://www.amac.org.cn/xwfb/hydt/"}
   ]
 }
