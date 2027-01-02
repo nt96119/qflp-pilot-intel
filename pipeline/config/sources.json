@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "description": "GitHub Actions 云端公开情报抓取通道（纯标准库，免密钥）；2027-01-02 起 Bing News RSS 接口失效（302 到 cn.bing.com 首页 HTML），全部改走 Google News RSS",
+  "description": "GitHub Actions 云端公开情报抓取通道（纯标准库，免密钥）；2027-01-02 起 Bing News RSS 失效改走 Google News RSS，并新增官网直采（外汇局政策法规/要闻发布 + 证监会要闻 JSON 接口）",
   "timeout": 20,
   "retries": 2,
   "max_workers": 6,
@@ -39,6 +39,12 @@
     {"id": "gdelt_qflp", "name": "GDELT DOC 2.0 · QFLP", "kind": "gdelt", "core": false,
      "query": "QFLP sourcelang:chinese", "url": "https://api.gdeltproject.org/api/v2/doc/doc?query={query}&mode=ArtList&format=json&timespan=7d&maxrecords=100&sort=datedesc"},
     {"id": "gdelt_qdlp", "name": "GDELT DOC 2.0 · QDLP", "kind": "gdelt", "core": false,
-     "query": "QDLP sourcelang:chinese", "url": "https://api.gdeltproject.org/api/v2/doc/doc?query={query}&mode=ArtList&format=json&timespan=7d&maxrecords=100&sort=datedesc"}
+     "query": "QDLP sourcelang:chinese", "url": "https://api.gdeltproject.org/api/v2/doc/doc?query={query}&mode=ArtList&format=json&timespan=7d&maxrecords=100&sort=datedesc"},
+    {"id": "safe_policy", "name": "国家外汇管理局 · 政策法规", "kind": "html_list", "core": false,
+     "query": "", "url": "https://www.safe.gov.cn/safe/zcfg/index.html"},
+    {"id": "safe_news", "name": "国家外汇管理局 · 要闻发布", "kind": "html_list", "core": false,
+     "query": "", "url": "https://www.safe.gov.cn/safe/ywfb/index.html"},
+    {"id": "csrc_news", "name": "中国证监会 · 要闻", "kind": "json_api", "core": false,
+     "query": "", "url": "https://www.csrc.gov.cn/searchList/a1a078ee0bc54721ab6b148884c784a8?_isAgg=true&_isJson=true&_pageSize=20&_template=index&_rangeTimeGte=&_channelName=&page=1"}
   ]
 }
