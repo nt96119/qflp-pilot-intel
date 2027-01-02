@@ -76,6 +76,27 @@ def is_official(url):
     return any(host.endswith(s) or host == s.lstrip(".") for s in OFFICIAL_SUFFIX)
 
 
+def is_gnews(url):
+    """Google News RSS 聚合跳转链接（news.google.com/rss/articles/...）。"""
+    p = urllib.parse.urlsplit(url)
+    host = p.netloc.lower()
+    return host.endswith("news.google.com") and "/rss/articles/" in p.path
+
+
+def resolve_gnews(url, timeout=12):
+    """跟随 Google News 跳转链接取最终媒体原文 URL；失败返回空串（保留聚合链接，不阻断入库）。"""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            final = resp.geturl()
+        host = urllib.parse.urlsplit(final).netloc.lower()
+        if not host or "google.com" in host or "gstatic.com" in host:
+            return ""
+        return final
+    except Exception:
+        return ""
+
+
 def http_get(url, timeout=15, retries=1):
     last = None
     for attempt in range(retries + 1):
@@ -228,7 +249,7 @@ def build_city_feeds(cities, today, cfg):
             "kind": cs.get("kind", "rss"),
             "core": bool(cs.get("core", False)),
             "query": q,
-            "url": cs.get("url", "https://www.bing.com/news/search?q={query}&format=rss&setlang=zh-cn&cc=CN"),
+            "url": cs.get("url", "https://news.google.com/rss/search?q={query}&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"),
         })
     return feeds, {
         "enabled": True, "full_scan": full, "shards": shards,
@@ -279,38 +300,68 @@ def main():
     core_fail = sum(1 for r in core if r.get("http", 0) >= 400 or r.get("http", 0) == 0) / max(1, len(core))
     abort = core_fail > 0.5
 
-    # 汇总与去重
-    pool = {}
+    # 汇总与去重（第一遍：窗口 / 已知去重 / 分类过滤）
+    staged = []
     for r in results:
         for it in r.get("items", []):
             if it.get("publish_date") and not (start <= it["publish_date"] <= today):
                 continue
             if not it.get("publish_date"):
                 continue  # 无日期不自动发布
-            u = norm_url(it["url"])
-            if not u or u in known_urls:
+            raw_u = norm_url(it["url"])
+            if not raw_u or raw_u in known_urls:
                 continue
-            fp = fingerprint(it["title"], it["publish_date"], u)
-            if fp in known_fp:
+            if fingerprint(it["title"], it["publish_date"], raw_u) in known_fp:
                 continue
             cls = classify(it)
             if not cls:
                 continue
-            city, code = match_city(f"{it['title']} {it.get('summary','')}", city_index=city_index)
-            rec = {**it, "norm_url": u, "fingerprint": fp, "city_name": city, "city_code": code,
-                   **cls, "official": is_official(u), "domain": reg_domain(u)}
-            key = it["title"].strip().lower()
-            if key not in pool:
-                pool[key] = rec
-                pool[key]["domains"] = {rec["domain"]}
-                pool[key]["channels"] = {rec["channel"]}
-            else:
-                pool[key]["domains"].add(rec["domain"])
-                pool[key]["channels"].add(rec["channel"])
-                if rec["official"]:
-                    pool[key]["url"] = rec["url"]
-                    pool[key]["norm_url"] = rec["norm_url"]
-                    pool[key]["official"] = True
+            staged.append((it, raw_u, cls))
+
+    # 解析 Google News 聚合跳转链接，还原真实媒体原文域（保住 V1 官方域 / V2 双源核验能力）
+    gnews_urls = sorted({raw_u for _, raw_u, _ in staged if is_gnews(raw_u)})
+    resolved = {}
+    if gnews_urls:
+        res_timeout = int(cfg.get("resolve_timeout", 12))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, cfg.get("max_workers", 6))) as ex:
+            futs = {ex.submit(resolve_gnews, u, res_timeout): u for u in gnews_urls}
+            for fut in concurrent.futures.as_completed(futs):
+                u = futs[fut]
+                try:
+                    resolved[u] = fut.result() or ""
+                except Exception:
+                    resolved[u] = ""
+
+    pool = {}
+    for it, raw_u, cls in staged:
+        u = raw_u
+        real = resolved.get(raw_u) or ""
+        if real:
+            ru = norm_url(real)
+            if ru and ru not in known_urls:
+                u = ru
+        if u in known_urls:
+            continue
+        fp = fingerprint(it["title"], it["publish_date"], u)
+        if fp in known_fp:
+            continue
+        if u != raw_u and fingerprint(it["title"], it["publish_date"], raw_u) in known_fp:
+            continue  # 聚合域名下的旧指纹也视为已知，避免切换链接后重复入库
+        city, code = match_city(f"{it['title']} {it.get('summary','')}", city_index=city_index)
+        rec = {**it, "url": u, "norm_url": u, "fingerprint": fp, "city_name": city, "city_code": code,
+               **cls, "official": is_official(u), "domain": reg_domain(u)}
+        key = it["title"].strip().lower()
+        if key not in pool:
+            pool[key] = rec
+            pool[key]["domains"] = {rec["domain"]}
+            pool[key]["channels"] = {rec["channel"]}
+        else:
+            pool[key]["domains"].add(rec["domain"])
+            pool[key]["channels"].add(rec["channel"])
+            if rec["official"]:
+                pool[key]["url"] = rec["url"]
+                pool[key]["norm_url"] = rec["norm_url"]
+                pool[key]["official"] = True
 
     verified, pending = [], []
     for rec in pool.values():
