@@ -23,11 +23,17 @@ def write_summary(report, cand_meta, out_path):
     if not out_path:
         return
     qm = report.get("feed_status", {})
+    cs = cand_meta.get("city_scan", {}) or {}
+    city_desc = (
+        f"全量 {cs.get('cities_total', 0)} 市（单日全扫）" if cs.get("full_scan")
+        else f"分片 {cs.get('shard', 0) + 1}/{cs.get('shards', 7)} · {cs.get('cities_scanned', 0)}/{cs.get('cities_total', 0)} 市（{cs.get('shards', 7)} 天一轮全覆盖）"
+    ) if cs.get("enabled") else "未启用"
     lines = [
         "## 全国 QFLP / QDLP / QDII 试点情报 · 云端每日闭环",
         "",
         f"- 业务日期（北京时间）：{report['date']}｜批次：`{report['batch_id']}`｜触发：`{report['trigger']}`",
         f"- 抓取通道：{qm.get('feeds_ok', 0)}/{qm.get('feeds_total', 0)} 成功，核心源失败率 {qm.get('core_feed_fail_rate', 0):.2%}",
+        f"- 全国地级市定向巡检：{city_desc}",
         f"- 候选条目：V1/V2 已核验 {qm.get('candidates_verified', 0)} 条，V3/V4 待审 {qm.get('candidates_pending', 0)} 条",
         f"- 合并入库：来源 +{report['sources_added']}、政策 +{report['policies_added']}、案例 +{report['cases_added']}、额度变更 +{report['changes_added']}",
         f"- 待核验汇总标量：`pending_verification_count = {report['pending_count']}`（明细仅见 artifact，不进入公开站点）",
@@ -38,8 +44,15 @@ def write_summary(report, cand_meta, out_path):
         "| 通道 | HTTP | 条数 | 错误 |",
         "|---|---:|---:|---|",
     ]
+    city_rows = [s for s in cand_meta.get("feed_status", []) if str(s.get("id", "")).startswith("city_")]
     for s in cand_meta.get("feed_status", []):
+        if s in city_rows:
+            continue
         lines.append(f"| {s.get('name', s.get('id'))} | {s.get('http', 0)} | {s.get('count', 0)} | {s.get('error', '')[:80]} |")
+    if city_rows:
+        ok = sum(1 for s in city_rows if s.get("http", 0) == 200)
+        cnt = sum(s.get("count", 0) for s in city_rows)
+        lines.append(f"| 地级市定向巡检（{len(city_rows)} 市） | 成功 {ok} | {cnt} | 明细见 artifact |")
     with open(out_path, "a", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -89,6 +102,8 @@ def main():
                 shutil.copytree(src, dst, dirs_exist_ok=True)
             else:
                 shutil.copy2(src, dst)
+        # 用最新合并数据重建独立历史案例库页面，供次日 03:27 腾讯云同步一并发布
+        run([py, "pipeline/build_cases.py"])
         # 仅在校验通过后更新云端基线
         shutil.copy2(merged, "pipeline/baseline/latest.json")
     print(json.dumps({"mode": args.mode, "date": today, "stage": stage,
