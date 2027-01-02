@@ -10,6 +10,7 @@ import argparse
 import concurrent.futures
 import gzip
 import hashlib
+import html as _htmllib
 import io
 import json
 import os
@@ -155,6 +156,57 @@ def extract_html_list(feed, html, base):
     return items
 
 
+def _clean_attr(s):
+    """属性值清洗：反转义实体 + 去标签 + 压缩空白。"""
+    return clean_text(_htmllib.unescape(s or ""))
+
+
+def extract_html_list_generic(feed, html, base):
+    """地方金融局列表页通用直采，兼容三种常见静态结构：
+    1) TRS 型：北京/重庆/青岛  <li><a href title>..</a><span>2026-12-25</span></li>
+    2) 上海型：<li><a title href>..<div class="ejfzggxwright"> [2026-12-31] </div></li>
+    3) 广州型：<li> <span>2026-12-24</span> <a href title>..</a> </li>
+    仅取「同一 li 块内含链接且含日期」的条目；标题取 title 属性（回退锚文本），
+    短于 8 字符视为导航噪声丢弃；后续仍需过关键词分类与时间窗口过滤。"""
+    items = []
+    seen = set()
+    for block in re.findall(r"<li[^>]*>.*?</li>", html, re.S):
+        if "<a" not in block.lower():
+            continue
+        dm = DATE_RE.search(block)
+        if not dm:
+            continue
+        m = re.search(r'<a\s[^>]*?href=["\']([^"\']+)["\']', block, re.I)
+        if not m:
+            continue
+        href = _htmllib.unescape(m.group(1)).strip()
+        if href.startswith(("javascript", "#", "mailto")):
+            continue
+        tm = (re.search(r'title="([^"]{8,300})"', block, re.S)
+              or re.search(r"title='([^']{8,300})'", block, re.S))
+        if tm:
+            title = _clean_attr(tm.group(1))
+        else:
+            am = re.search(r"<a\s[^>]*?>(.*?)</a>", block, re.I | re.S)
+            title = _clean_attr(am.group(1)) if am else ""
+        if len(title) < 8:
+            continue
+        u = urllib.parse.urljoin(base, href)
+        if not u.lower().startswith("http") or u in seen:
+            continue
+        try:
+            if urllib.parse.urlsplit(u).path.rstrip("/") in ("", "/index.html"):
+                continue  # 指向站点首页/栏目壳的链接，非文章页
+        except Exception:
+            continue
+        seen.add(u)
+        pub = f"{int(dm.group(1)):04d}-{int(dm.group(2)):02d}-{int(dm.group(3)):02d}"
+        items.append({"title": title, "url": u, "publish_date": pub,
+                      "summary": "", "source_name": feed["name"], "publisher_url": "",
+                      "channel": feed["id"]})
+    return items
+
+
 def extract_json_list(feed, raw):
     """官网 JSON 数据接口直采：证监会 /searchList/{channelid}（title/url/publishedTimeStr）。"""
     items = []
@@ -194,7 +246,10 @@ def fetch_feed(feed, cfg):
                               "summary": desc, "source_name": src_name, "publisher_url": src_url,
                               "channel": feed["id"]})
     elif kind == "html_list":
-        items = extract_html_list(feed, raw.decode("utf-8", "replace"), url)
+        text = raw.decode("utf-8", "replace")
+        items = extract_html_list(feed, text, url)
+        if not items:
+            items = extract_html_list_generic(feed, text, url)
     elif kind == "json_api":
         items = extract_json_list(feed, raw)
     elif kind == "gdelt":
