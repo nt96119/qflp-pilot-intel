@@ -1,0 +1,747 @@
+{
+  "as_of": "2027-01-02",
+  "source": "全国省会（含直辖市/自治区首府）+ 计划单列市 + 苏浙粤皖鲁全省；GB/T 2260",
+  "groups": {
+    "capital": 31,
+    "plan_separate": 5,
+    "full_province": 77
+  },
+  "total": 105,
+  "cities": [
+    {
+      "city_name": "北京市",
+      "city_code": "1101",
+      "province": "北京市",
+      "region": "华北",
+      "group": "capital"
+    },
+    {
+      "city_name": "天津市",
+      "city_code": "1200",
+      "province": "天津市",
+      "region": "华北",
+      "group": "capital"
+    },
+    {
+      "city_name": "石家庄市",
+      "city_code": "1301",
+      "province": "河北省",
+      "region": "华北",
+      "group": "capital"
+    },
+    {
+      "city_name": "太原市",
+      "city_code": "1401",
+      "province": "山西省",
+      "region": "华北",
+      "group": "capital"
+    },
+    {
+      "city_name": "呼和浩特市",
+      "city_code": "1501",
+      "province": "内蒙古自治区",
+      "region": "华北",
+      "group": "capital"
+    },
+    {
+      "city_name": "沈阳市",
+      "city_code": "2101",
+      "province": "辽宁省",
+      "region": "东北",
+      "group": "capital"
+    },
+    {
+      "city_name": "大连市",
+      "city_code": "2102",
+      "province": "辽宁省",
+      "region": "东北",
+      "group": "plan_separate"
+    },
+    {
+      "city_name": "长春市",
+      "city_code": "2201",
+      "province": "吉林省",
+      "region": "东北",
+      "group": "capital"
+    },
+    {
+      "city_name": "哈尔滨市",
+      "city_code": "2301",
+      "province": "黑龙江省",
+      "region": "东北",
+      "group": "capital"
+    },
+    {
+      "city_name": "上海市",
+      "city_code": "3100",
+      "province": "上海市",
+      "region": "华东",
+      "group": "capital"
+    },
+    {
+      "city_name": "南京市",
+      "city_code": "3201",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "capital"
+    },
+    {
+      "city_name": "无锡市",
+      "city_code": "3202",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "徐州市",
+      "city_code": "3203",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "常州市",
+      "city_code": "3204",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "苏州市",
+      "city_code": "3205",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "南通市",
+      "city_code": "3206",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "连云港市",
+      "city_code": "3207",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "淮安市",
+      "city_code": "3208",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "盐城市",
+      "city_code": "3209",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "扬州市",
+      "city_code": "3210",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "镇江市",
+      "city_code": "3211",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "泰州市",
+      "city_code": "3212",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "宿迁市",
+      "city_code": "3213",
+      "province": "江苏省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "杭州市",
+      "city_code": "3301",
+      "province": "浙江省",
+      "region": "华东",
+      "group": "capital"
+    },
+    {
+      "city_name": "宁波市",
+      "city_code": "3302",
+      "province": "浙江省",
+      "region": "华东",
+      "group": "plan_separate"
+    },
+    {
+      "city_name": "温州市",
+      "city_code": "3303",
+      "province": "浙江省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "嘉兴市",
+      "city_code": "3304",
+      "province": "浙江省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "湖州市",
+      "city_code": "3305",
+      "province": "浙江省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "绍兴市",
+      "city_code": "3306",
+      "province": "浙江省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "金华市",
+      "city_code": "3307",
+      "province": "浙江省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "衢州市",
+      "city_code": "3308",
+      "province": "浙江省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "舟山市",
+      "city_code": "3309",
+      "province": "浙江省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "台州市",
+      "city_code": "3310",
+      "province": "浙江省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "丽水市",
+      "city_code": "3311",
+      "province": "浙江省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "合肥市",
+      "city_code": "3401",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "capital"
+    },
+    {
+      "city_name": "芜湖市",
+      "city_code": "3402",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "蚌埠市",
+      "city_code": "3403",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "淮南市",
+      "city_code": "3404",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "马鞍山市",
+      "city_code": "3405",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "淮北市",
+      "city_code": "3406",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "铜陵市",
+      "city_code": "3407",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "安庆市",
+      "city_code": "3408",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "黄山市",
+      "city_code": "3410",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "滁州市",
+      "city_code": "3411",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "阜阳市",
+      "city_code": "3412",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "宿州市",
+      "city_code": "3413",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "六安市",
+      "city_code": "3415",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "亳州市",
+      "city_code": "3416",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "池州市",
+      "city_code": "3417",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "宣城市",
+      "city_code": "3418",
+      "province": "安徽省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "福州市",
+      "city_code": "3501",
+      "province": "福建省",
+      "region": "华东",
+      "group": "capital"
+    },
+    {
+      "city_name": "厦门市",
+      "city_code": "3502",
+      "province": "福建省",
+      "region": "华东",
+      "group": "plan_separate"
+    },
+    {
+      "city_name": "南昌市",
+      "city_code": "3601",
+      "province": "江西省",
+      "region": "华东",
+      "group": "capital"
+    },
+    {
+      "city_name": "济南市",
+      "city_code": "3701",
+      "province": "山东省",
+      "region": "华东",
+      "group": "capital"
+    },
+    {
+      "city_name": "青岛市",
+      "city_code": "3702",
+      "province": "山东省",
+      "region": "华东",
+      "group": "plan_separate"
+    },
+    {
+      "city_name": "淄博市",
+      "city_code": "3703",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "枣庄市",
+      "city_code": "3704",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "东营市",
+      "city_code": "3705",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "烟台市",
+      "city_code": "3706",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "潍坊市",
+      "city_code": "3707",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "济宁市",
+      "city_code": "3708",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "泰安市",
+      "city_code": "3709",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "威海市",
+      "city_code": "3710",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "日照市",
+      "city_code": "3711",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "临沂市",
+      "city_code": "3713",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "德州市",
+      "city_code": "3714",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "聊城市",
+      "city_code": "3715",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "滨州市",
+      "city_code": "3716",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "菏泽市",
+      "city_code": "3717",
+      "province": "山东省",
+      "region": "华东",
+      "group": "full_province"
+    },
+    {
+      "city_name": "郑州市",
+      "city_code": "4101",
+      "province": "河南省",
+      "region": "中南",
+      "group": "capital"
+    },
+    {
+      "city_name": "武汉市",
+      "city_code": "4201",
+      "province": "湖北省",
+      "region": "中南",
+      "group": "capital"
+    },
+    {
+      "city_name": "长沙市",
+      "city_code": "4301",
+      "province": "湖南省",
+      "region": "中南",
+      "group": "capital"
+    },
+    {
+      "city_name": "广州市",
+      "city_code": "4401",
+      "province": "广东省",
+      "region": "中南",
+      "group": "capital"
+    },
+    {
+      "city_name": "韶关市",
+      "city_code": "4402",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "深圳市",
+      "city_code": "4403",
+      "province": "广东省",
+      "region": "中南",
+      "group": "plan_separate"
+    },
+    {
+      "city_name": "珠海市",
+      "city_code": "4404",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "汕头市",
+      "city_code": "4405",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "佛山市",
+      "city_code": "4406",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "江门市",
+      "city_code": "4407",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "湛江市",
+      "city_code": "4408",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "茂名市",
+      "city_code": "4409",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "肇庆市",
+      "city_code": "4412",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "惠州市",
+      "city_code": "4413",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "梅州市",
+      "city_code": "4414",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "汕尾市",
+      "city_code": "4415",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "河源市",
+      "city_code": "4416",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "阳江市",
+      "city_code": "4417",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "清远市",
+      "city_code": "4418",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "东莞市",
+      "city_code": "4419",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "中山市",
+      "city_code": "4420",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "潮州市",
+      "city_code": "4451",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "揭阳市",
+      "city_code": "4452",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "云浮市",
+      "city_code": "4453",
+      "province": "广东省",
+      "region": "中南",
+      "group": "full_province"
+    },
+    {
+      "city_name": "南宁市",
+      "city_code": "4501",
+      "province": "广西壮族自治区",
+      "region": "中南",
+      "group": "capital"
+    },
+    {
+      "city_name": "海口市",
+      "city_code": "4601",
+      "province": "海南省",
+      "region": "中南",
+      "group": "capital"
+    },
+    {
+      "city_name": "重庆市",
+      "city_code": "5000",
+      "province": "重庆市",
+      "region": "西南",
+      "group": "capital"
+    },
+    {
+      "city_name": "成都市",
+      "city_code": "5101",
+      "province": "四川省",
+      "region": "西南",
+      "group": "capital"
+    },
+    {
+      "city_name": "贵阳市",
+      "city_code": "5201",
+      "province": "贵州省",
+      "region": "西南",
+      "group": "capital"
+    },
+    {
+      "city_name": "昆明市",
+      "city_code": "5301",
+      "province": "云南省",
+      "region": "西南",
+      "group": "capital"
+    },
+    {
+      "city_name": "拉萨市",
+      "city_code": "5401",
+      "province": "西藏自治区",
+      "region": "西南",
+      "group": "capital"
+    },
+    {
+      "city_name": "西安市",
+      "city_code": "6101",
+      "province": "陕西省",
+      "region": "西北",
+      "group": "capital"
+    },
+    {
+      "city_name": "兰州市",
+      "city_code": "6201",
+      "province": "甘肃省",
+      "region": "西北",
+      "group": "capital"
+    },
+    {
+      "city_name": "西宁市",
+      "city_code": "6301",
+      "province": "青海省",
+      "region": "西北",
+      "group": "capital"
+    },
+    {
+      "city_name": "银川市",
+      "city_code": "6401",
+      "province": "宁夏回族自治区",
+      "region": "西北",
+      "group": "capital"
+    },
+    {
+      "city_name": "乌鲁木齐市",
+      "city_code": "6501",
+      "province": "新疆维吾尔自治区",
+      "region": "西北",
+      "group": "capital"
+    }
+  ]
+}
