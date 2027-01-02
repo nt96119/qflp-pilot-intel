@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>历史落地案例库 · 全国 QFLP/QDLP/QDII 试点情报</title>
+<style>
+:root{
+  --bg-frame:#101722;--bg-sidebar:#131C28;--bg-canvas:#F4F6F8;--bg-surface:#FFF;
+  --bg-surface-alt:#F8FAFC;--bg-surface-hover:#F1F5F9;--border-subtle:#E6EAF0;--border-default:#D8DFE8;
+  --color-primary:#244C6E;--color-primary-hover:#1C3E5C;--color-primary-soft:#EAF1F7;--color-primary-border:#C6D8E8;
+  --color-accent:#B0844A;--color-accent-soft:#F8F1E6;--color-accent-border:#E7D4B8;
+  --color-down:#16825A;--color-up:#C6362F;--color-warn:#B5761A;
+  --text-primary:#16212E;--text-secondary:#45566A;--text-tertiary:#64748B;--text-placeholder:#7C8B9E;
+  --radius-sm:5px;--radius-md:8px;--radius-lg:12px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;
+  --shadow-xs:0 1px 2px rgba(16,23,34,.04);--shadow-lg:0 12px 32px rgba(16,23,34,.14);
+  --topbar-h:56px;--drawer-w:480px;--modal-w:520px;--ease:cubic-bezier(.2,.7,.2,1);
+  --font-sans:"Inter",-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --font-num:"SF Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg-canvas);color:var(--text-primary);font:13px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+a{color:var(--color-primary);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.topbar{position:sticky;top:0;z-index:40;height:var(--topbar-h);background:var(--bg-frame);color:#E8EEF5;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.topbar .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.topbar .brand-dot{width:8px;height:8px;border-radius:50%;background:var(--color-accent)}
+.topbar .sep{width:1px;height:18px;background:rgba(255,255,255,.16)}
+.topbar .page-name{font-size:13px;color:#C9D6E4}
+.topbar .spacer{flex:1}
+.topbar a.back{color:#C9D6E4;font-size:12px;padding:6px 10px;border:1px solid rgba(255,255,255,.18);border-radius:var(--radius-sm)}
+.topbar a.back:hover{background:rgba(255,255,255,.08);text-decoration:none}
+.wrap{max-width:1600px;margin:0 auto;padding:24px 28px 48px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.page-head h1{font-size:20px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+.page-head .sub{font-size:12px;color:var(--text-tertiary)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;border:1px solid transparent;transition:background .12s var(--ease),border-color .12s var(--ease)}
+.btn-primary{background:var(--color-primary);color:#FFF}
+.btn-primary:hover{background:var(--color-primary-hover)}
+.btn-secondary{background:#FFF;border-color:var(--border-default);color:var(--text-primary)}
+.btn-secondary:hover{background:var(--bg-surface-hover)}
+.btn-accent{background:var(--color-accent-soft);border-color:var(--color-accent-border);color:#957038}
+.btn-accent:hover{background:#F3E7D4}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--text-secondary);border-color:var(--border-default)}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--bg-surface);border:1px solid var(--border-subtle);border-left:2px solid var(--color-accent);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-xs);min-height:96px}
+.kpi-label{font-size:12px;color:var(--text-tertiary);margin-bottom:8px}
+.kpi-value{font:600 26px/1.15 var(--font-num);letter-spacing:-.02em}
+.kpi-value .unit{font-size:13px;font-weight:500;color:var(--text-secondary);margin-left:3px}
+.kpi-foot{margin-top:6px;font-size:11px;color:var(--text-tertiary)}
+.kpi-foot .delta-down{color:var(--color-down);font-weight:600}
+.kpi-foot .kpi-note{margin-left:4px}
+.filters{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:12px;box-shadow:var(--shadow-xs);margin-bottom:12px}
+.filter-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filter-item{display:flex;flex-direction:column;gap:3px;min-width:140px}
+.filter-item label{font-size:10px;color:var(--text-tertiary);font-weight:600;letter-spacing:.03em}
+.input,.select,.form-input,.form-textarea{height:32px;padding:0 10px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:#FFF;outline:none;font-size:12px;width:100%}
+.input:focus,.select:focus,.form-input:focus,.form-textarea:focus{border-color:var(--color-primary);box-shadow:0 0 0 2px rgba(36,76,110,.08)}
+.input::placeholder,.form-input::placeholder,.form-textarea::placeholder{color:var(--text-placeholder)}
+.search-box{position:relative}
+.search-box .input{padding-right:26px}
+.search-box .clear-x{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--text-tertiary);width:22px;height:22px;border-radius:4px;font-size:14px;line-height:1}
+.search-box .clear-x:hover{background:var(--bg-surface-hover)}
+.toggle-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-secondary);padding-top:18px;white-space:nowrap;cursor:pointer}
+.toggle-row input{accent-color:var(--color-primary);margin:0}
+.filter-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip-removable{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;background:var(--color-primary-soft);border:1px solid var(--color-primary-border);color:var(--color-primary);font-size:11px}
+.chip-removable button{border:0;background:transparent;color:inherit;padding:0;font-size:13px;line-height:1}
+.result-count{font-size:12px;color:var(--text-tertiary);white-space:nowrap}
+.result-count strong{color:var(--text-primary);font-family:var(--font-num)}
+.link-btn{border:0;background:transparent;color:var(--color-primary);font-size:11px;padding:0}
+.link-btn:hover{text-decoration:underline}
+.case-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.case-card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-xs);cursor:pointer;transition:border-color .18s var(--ease),box-shadow .18s var(--ease),transform .18s var(--ease);display:flex;flex-direction:column;gap:8px}
+.case-card:hover{border-color:var(--color-primary-border);box-shadow:0 4px 16px rgba(16,23,34,.08);transform:translateY(-1px)}
+.badge-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:3px;font-size:10px;font-weight:600;letter-spacing:.02em;background:var(--bg-surface-hover);color:var(--text-secondary)}
+.badge.pilot{background:var(--color-primary-soft);color:var(--color-primary);border:1px solid var(--color-primary-border)}
+.badge.verified{background:rgba(22,130,90,.09);color:var(--color-down)}
+.badge.pending{background:var(--color-accent-soft);color:var(--color-warn)}
+.badge.key{background:var(--color-accent-soft);color:#957038;border:1px solid var(--color-accent-border)}
+.case-title{font-size:14px;font-weight:600;line-height:1.4;margin:0;color:var(--text-primary)}
+.case-meta{font-size:12px;color:var(--text-secondary);display:flex;flex-wrap:wrap;gap:4px 10px}
+.case-meta .muted{color:var(--text-tertiary)}
+.case-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--border-subtle)}
+.case-size{font-family:var(--font-num);font-size:13px;font-weight:600;color:var(--text-primary);text-align:right}
+.case-size small{display:block;font-size:10px;font-weight:400;color:var(--text-tertiary)}
+.case-src{font-size:11px;color:var(--color-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.empty-state{grid-column:1/-1;background:var(--bg-surface);border:1px dashed var(--border-default);border-radius:var(--radius-md);padding:48px 20px;text-align:center}
+.empty-icon{font-size:36px;color:var(--border-default);line-height:1;margin-bottom:10px}
+.empty-state h3{margin:0 0 6px;font-size:14px;font-weight:600}
+.empty-state p{margin:0 0 14px;font-size:12px;color:var(--text-tertiary)}
+.empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.overlay{position:fixed;inset:0;z-index:80;background:rgba(16,23,34,.42);opacity:0;pointer-events:none;transition:opacity .18s var(--ease)}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(var(--drawer-w),100vw);background:var(--bg-surface);box-shadow:var(--shadow-lg);transform:translateX(100%);transition:transform .26s var(--ease);display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:16px 20px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.drawer-head h2{font-size:15px;font-weight:600;margin:0}
+.icon-btn{border:0;background:transparent;width:28px;height:28px;border-radius:5px;color:var(--text-tertiary);font-size:18px;line-height:1}
+.icon-btn:hover{background:var(--bg-surface-hover)}
+.drawer-body{padding:20px;overflow:auto;flex:1}
+.drawer-foot{padding:12px 20px;border-top:1px solid var(--border-subtle);display:flex;gap:8px;justify-content:flex-end;background:var(--bg-surface-alt)}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;font-size:12px;margin-bottom:18px}
+.kv dt{color:var(--text-tertiary)}
+.kv dd{margin:0;color:var(--text-primary);word-break:break-word}
+.section-title{font-size:12px;font-weight:600;color:var(--text-secondary);margin:18px 0 8px;padding-left:8px;border-left:2px solid var(--color-accent)}
+.entity-list{display:flex;flex-direction:column;gap:8px}
+.entity-item{border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:8px 10px;background:var(--bg-surface-alt)}
+.entity-item .role{display:inline-block;font-size:10px;font-weight:600;color:var(--color-primary);background:var(--color-primary-soft);border-radius:3px;padding:1px 5px;margin-right:6px}
+.entity-item .note{font-size:11px;color:var(--text-tertiary);margin-top:3px}
+.entity-item strong{font-size:12px;line-height:1.45;word-break:break-word}
+.biz-links{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.biz-links a{font-size:11px;line-height:1.5;color:var(--color-primary);text-decoration:none;border:1px solid var(--color-primary-border);border-radius:4px;padding:2px 7px;background:#F7FAFD;white-space:nowrap}
+.biz-links a:hover,.biz-links a:focus{background:var(--color-primary);color:#FFF;outline:none}
+.summary-box{font-size:12px;color:var(--text-secondary);line-height:1.7;background:var(--bg-surface-alt);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:10px 12px}
+.modal{position:fixed;top:50%;left:50%;z-index:95;width:min(var(--modal-w),calc(100vw - 24px));max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;background:var(--bg-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);transform:translate(-50%,-46%) scale(.98);opacity:0;pointer-events:none;transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.modal-head{flex:none;padding:16px 20px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between}
+.modal-head h2{font-size:15px;font-weight:600;margin:0}
+.modal-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px}
+.form-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.form-field label{font-size:12px;font-weight:600;color:var(--text-secondary)}
+.form-field label .req{color:var(--color-up);margin-left:2px}
+.form-input,.form-textarea{height:36px}
+.form-textarea{height:76px;padding:8px 10px;resize:vertical;line-height:1.5}
+.field-err{font-size:11px;color:var(--color-up);display:none}
+.field-err.show{display:block}
+.char-count{font-size:10px;color:var(--text-tertiary);text-align:right;margin-top:-3px}
+.chip-group{display:flex;flex-wrap:wrap;gap:6px}
+.chip-opt{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--border-default);background:#FFF;color:var(--text-secondary);font-size:11px}
+.chip-opt[aria-pressed="true"]{background:var(--color-primary-soft);border-color:var(--color-primary-border);color:var(--color-primary);font-weight:600}
+.skeleton{height:28px;width:88px;border-radius:999px;background:linear-gradient(90deg,#F1F5F9,#E6EAF0,#F1F5F9);background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{0%{background-position:0 0}100%{background-position:-200% 0}}
+.notice{font-size:11px;line-height:1.6;color:var(--text-secondary);background:var(--bg-surface-alt);border:1px solid var(--border-subtle);border-left:2px solid var(--color-accent);border-radius:var(--radius-sm);padding:9px 10px;margin:14px 0}
+.ref-chip{display:none;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;background:var(--color-accent-soft);border:1px solid var(--color-accent-border);color:#957038;font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:12px}
+.ref-chip.show{display:inline-flex}
+.modal-foot{flex:none;padding:12px 20px;border-top:1px solid var(--border-subtle);display:flex;justify-content:flex-end;gap:8px;background:var(--bg-surface)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:120;transform:translate(-50%,12px);opacity:0;pointer-events:none;padding:9px 16px;border-radius:var(--radius-sm);font-size:12px;color:#FFF;background:var(--color-primary);box-shadow:var(--shadow-lg);transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.is-error{background:var(--color-up)}
+.toast.is-success{background:var(--color-down)}
+.foot-note{margin-top:24px;text-align:center;font-size:11px;color:var(--text-tertiary)}
+@media(max-width:1279px){.case-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:959px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:719px){
+  :root{--radius-sm:6px;--radius-md:10px;--radius-lg:16px}
+  .wrap{padding:16px 16px 32px}
+  .page-head h1{font-size:18px}
+  .kpi-grid{gap:10px}
+  .kpi{min-height:84px;padding:12px}
+  .kpi-value{font-size:22px}
+  .case-grid{grid-template-columns:1fr;gap:10px}
+  .filter-item{min-width:calc(50% - 4px)}
+  .toggle-row{padding-top:4px}
+  .drawer{top:auto;left:0;right:0;bottom:0;width:100%;height:88vh;height:min(88dvh,88vh);border-radius:16px 16px 0 0;transform:translateY(100%)}
+  .drawer.open{transform:translateY(0)}
+  .drawer::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--border-default);margin:8px auto 0;flex:none}
+  .modal{top:auto;bottom:0;left:0;transform:translateY(100%);width:100%;max-height:88vh;max-height:min(90dvh,88vh);border-radius:16px 16px 0 0;overflow:hidden}
+  .modal.open{transform:translateY(0)}
+  .modal-head{padding:12px 16px 10px}
+  .modal-body{padding:12px 16px}
+  .form-field{margin-bottom:11px;gap:5px}
+  .form-input,.form-textarea{font-size:16px;height:40px}
+  .form-textarea{height:64px}
+  .modal-foot{padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:10px;box-shadow:0 -1px 0 var(--border-subtle)}
+  .modal-foot .btn{flex:1;height:42px;font-size:13px}
+  .chip-opt{height:36px;font-size:12px}
+  .btn{height:40px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-dot"></span>全国 QFLP/QDLP/QDII 试点情报</div>
+  <span class="sep"></span>
+  <span class="page-name">历史落地案例库</span>
+  <span class="spacer"></span>
+  <a class="back" id="backLink" href="index.html">← 返回工作台</a>
+</header>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>历史落地案例库</h1>
+      <div class="sub" id="asOfLine">数据加载中…</div>
+    </div>
+    <button class="btn btn-accent" id="btnIntent">登记合作意向</button>
+  </div>
+
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <section class="filters">
+    <div class="filter-row">
+      <div class="filter-item" style="flex:1.3">
+        <label for="gpInput">GP 管理人名称（模糊匹配）</label>
+        <div class="search-box">
+          <input class="input" id="gpInput" placeholder="输入 GP 名称，如：中信 / 安博" autocomplete="off">
+          <button class="clear-x" id="gpClear" title="清空" aria-label="清空 GP 关键词">×</button>
+        </div>
+      </div>
+      <div class="filter-item">
+        <label for="provSel">落地省份 / 直辖市</label>
+        <select class="select" id="provSel"></select>
+      </div>
+      <div class="filter-item">
+        <label for="citySel">落地地级市</label>
+        <select class="select" id="citySel"></select>
+      </div>
+      <div class="filter-item">
+        <label for="pilotSel">试点类型</label>
+        <select class="select" id="pilotSel"></select>
+      </div>
+      <div class="filter-item">
+        <label for="stageSel">落地阶段</label>
+        <select class="select" id="stageSel"></select>
+      </div>
+      <div class="filter-item">
+        <label for="verSel">核验状态</label>
+        <select class="select" id="verSel"></select>
+      </div>
+      <label class="toggle-row" title="仅展示已收录案例的地级市">
+        <input type="checkbox" id="onlyWithCases"> 只看有案例城市
+      </label>
+    </div>
+    <div class="filter-row" style="margin-top:8px">
+      <div class="filter-item" style="flex:1;min-width:200px">
+        <label for="kwInput">关键词（基金名 / 案例名 / 投向 / 摘要）</label>
+        <input class="input" id="kwInput" placeholder="输入关键词进一步缩小范围">
+      </div>
+    </div>
+    <div class="filter-meta">
+      <div class="chips" id="activeChips"></div>
+      <div class="result-count">命中 <strong id="hitNum">0</strong> / 总 <strong id="totalNum">0</strong> 起 &nbsp; <button class="link-btn" id="btnReset">清空全部</button></div>
+    </div>
+  </section>
+
+  <section class="case-grid" id="caseGrid"></section>
+  <p class="foot-note">案例与 GP 信息均来自公开披露并标注来源；关联主体名称可点「工商核验」直达国家企业信用信息公示系统、天眼查、企查查及中基协公示平台实时核验（本站不抓取或转存第三方工商数据）。合作意向仅存私有数据库、仅站长本人可见，不进入任何公开数据产物。</p>
+</main>
+
+<div class="overlay" id="overlay"></div>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head"><h2 id="drawerTitle">案例详情</h2><button class="icon-btn" id="drawerClose" aria-label="关闭">×</button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot"><button class="btn btn-secondary" id="drawerClose2">关闭</button><button class="btn btn-accent" id="btnIntentFromCase">就该案例对接</button></div>
+</aside>
+
+<div class="modal" id="intentModal" role="dialog" aria-modal="true" aria-labelledby="intentTitle">
+  <div class="modal-head"><h2 id="intentTitle">登记合作意向</h2><button class="icon-btn" id="intentClose" aria-label="关闭">×</button></div>
+  <div class="modal-body">
+    <div class="ref-chip" id="refChip"></div>
+    <div class="form-field">
+      <label for="fName">称呼 / 单位<span class="req">*</span></label>
+      <input class="form-input" id="fName" maxlength="160" placeholder="如：张经理 / XX 投资">
+      <div class="field-err" id="errName"></div>
+    </div>
+    <div class="form-field">
+      <label for="fContact">联系方式<span class="req">*</span></label>
+      <input class="form-input" id="fContact" maxlength="100" placeholder="手机号 / 微信号 / 邮箱，任选其一">
+      <div class="field-err" id="errContact"></div>
+    </div>
+    <div class="form-field">
+      <label>想对接的方向<span class="req">*</span></label>
+      <div class="chip-group" id="dirChips"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div>
+      <div class="field-err" id="errDir"></div>
+    </div>
+    <div class="form-field">
+      <label for="fNote">补充说明（选填）</label>
+      <textarea class="form-textarea" id="fNote" maxlength="200" placeholder="如：希望对接某城市 QFLP 落地、GP 合作或份额机会"></textarea>
+      <div class="char-count" id="noteCount">0/200</div>
+    </div>
+    <div class="notice">您填写的信息仅存私有数据库、仅站长本人可见，不公开展示，不进入任何公开数据产物或分发渠道，日志不回显联系方式，仅用于合作联系。</div>
+    <div class="field-err" id="errForm" style="margin-top:-6px;margin-bottom:10px"></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-secondary" id="intentCancel">取消</button>
+    <button class="btn btn-primary" id="intentSubmit">提交登记</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*__DATA__*/
+/*__CONFIG__*/
+(function(){
+'use strict';
+var D = window.QFLP_CASES_DATA, C = window.QFLP_INTENT_CONFIG;
+var ALL = D.cases, PROVS = D.provinces, GROUPS = D.gpGroups, ENTITIES = D.entities;
+var CODE_NAME = {}; PROVS.forEach(function(p){ p.cities.forEach(function(c){ CODE_NAME[c.code]=c.name; }); });
+var CASE_COUNT = {}; ALL.forEach(function(x){ CASE_COUNT[x.map_code]=(CASE_COUNT[x.map_code]||0)+1; });
+var CITY_ALLOWED_ORIGIN = C.allowedOrigin;
+var state = {gp:'',prov:'',city:'',pilot:'',stage:'',ver:'',kw:'',onlyWithCases:false};
+var intent = {key:'',caseRef:'',direction:'',submitting:false};
+var toastTimer = null;
+
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+function num(v,d){ var n=parseFloat(v); return isNaN(n)?'—':n.toFixed(d==null?2:d); }
+function toast(msg,isErr){ var t=document.getElementById('toast'); t.textContent=msg; t.className='toast show'+(isErr?' is-error':' is-success'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.className='toast';},3200); }
+function mkKey(){ return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():('k-'+Date.now()+'-'+Math.random().toString(36).slice(2,12)); }
+function normGp(s){ return String(s||'').trim().replace(/[（）()]/g,'').replace(/[\s·.,，、\-—_]/g,'').toLowerCase(); }
+function syncURL(){
+  var u=new URL(location.href), q=u.searchParams;
+  ['gp','prov','city'].forEach(function(k){ if(state[k]) q.set(k,state[k]); else q.delete(k); });
+  history.replaceState(null,'',u.pathname+(u.toString().indexOf('?')>=0?u.search:''));
+}
+function readURL(){
+  var q=new URL(location.href).searchParams;
+  state.gp=q.get('gp')||''; state.prov=q.get('prov')||''; state.city=q.get('city')||'';
+  document.getElementById('gpInput').value=state.gp;
+}
+
+function renderKpi(){
+  var verified=ALL.filter(function(x){return x.verification_status==='已核验';}).length;
+  var cities=Object.keys(CASE_COUNT).length;
+  var sizeUsd=ALL.reduce(function(a,x){a+=parseFloat(x.fund_size_usd_100m||0);return a;},0);
+  var sizeCny=ALL.reduce(function(a,x){a+=parseFloat(x.fund_size_cny_100m||0);return a;},0);
+  var kpis=[
+    {l:'累计落地案例',v:String(ALL.length),u:'起',f:'<span class="delta-down">已核验 '+verified+'/'+ALL.length+'</span><span class="kpi-note">占比 '+Math.round(verified/ALL.length*100)+'%</span>'},
+    {l:'覆盖地级市',v:String(cities),u:'个',f:'按 GB/T 2260 标准市码归并'},
+    {l:'GP 管理人',v:String(GROUPS.length),u:'家',f:'来自 '+ENTITIES.filter(function(e){return e.role==='GP管理人';}).length+' 条主体明细'},
+    {l:'披露规模合计',v:num(sizeUsd,2),u:'亿美元',f:'约 '+num(sizeCny,1)+' 亿元人民币 · 仅已披露口径'}
+  ];
+  document.getElementById('kpiGrid').innerHTML=kpis.map(function(k){
+    return '<div class="kpi"><div class="kpi-label">'+esc(k.l)+'</div><div class="kpi-value">'+esc(k.v)+'<span class="unit">'+esc(k.u)+'</span></div><div class="kpi-foot">'+k.f+'</div></div>';
+  }).join('');
+}
+
+function fillSelect(el,items,allLabel,val){
+  el.innerHTML='<option value="">'+esc(allLabel)+'</option>'+items.map(function(o){
+    return '<option value="'+esc(o.v)+'">'+esc(o.t)+'</option>';
+  }).join('');
+  el.value=val||'';
+}
+function initSelects(){
+  fillSelect(document.getElementById('provSel'),PROVS.map(function(p){return {v:p.code,t:p.name};}),'全部省份',state.prov);
+  var pilots={},stages={},vers={};
+  ALL.forEach(function(x){ pilots[x.pilot_type]=1; if(x.stage)stages[x.stage]=1; vers[x.verification_status]=1; });
+  fillSelect(document.getElementById('pilotSel'),Object.keys(pilots).map(function(v){return {v:v,t:v};}),'全部试点类型','');
+  fillSelect(document.getElementById('stageSel'),Object.keys(stages).sort().map(function(v){return {v:v,t:v};}),'全部阶段','');
+  fillSelect(document.getElementById('verSel'),Object.keys(vers).sort().map(function(v){return {v:v,t:v};}),'全部核验状态','');
+  buildCities();
+}
+function buildCities(){
+  var p=PROVS.filter(function(x){return x.code===state.prov;})[0];
+  var list=p?p.cities.slice():[];
+  if(state.onlyWithCases) list=list.filter(function(c){return (CASE_COUNT[c.code]||0)>0;}).sort(function(a,b){return (CASE_COUNT[b.code]||0)-(CASE_COUNT[a.code]||0);});
+  else list.sort(function(a,b){return a.code.localeCompare(b.code);});
+  fillSelect(document.getElementById('citySel'),list.map(function(c){
+    var n=CASE_COUNT[c.code]||0;
+    return {v:c.code,t:c.name+'（'+n+' 起'+(n?'':'·暂无收录案例')+'）'};
+  }),state.prov?'全部地级市':'先选省份',state.city);
+}
+
+function filtered(){
+  var gpQ=normGp(state.gp), kw=state.kw.trim().toLowerCase();
+  return ALL.filter(function(x){
+    if(state.pilot&&x.pilot_type!==state.pilot)return false;
+    if(state.stage&&x.stage!==state.stage)return false;
+    if(state.ver&&x.verification_status!==state.ver)return false;
+    if(state.city){ if(x.map_code!==state.city)return false; }
+    else if(state.prov){ if(x.map_code.slice(0,2)!==state.prov)return false; }
+    if(gpQ){
+      var hit=(x.gp_names||[]).some(function(g){return normGp(g).indexOf(gpQ)>=0||normGp(g.alias||'').indexOf(gpQ)>=0;});
+      if(!hit)return false;
+    }
+    if(kw){
+      var hay=[x.case_name,x.fund_name,x.city_name,x.district,x.industry_focus,x.summary,x.stage].join(' ').toLowerCase();
+      if(hay.indexOf(kw)<0)return false;
+    }
+    return true;
+  }).sort(function(a,b){return (b.landing_date||'').localeCompare(a.landing_date||'');});
+}
+function renderChips(){
+  var items=[];
+  if(state.gp)items.push({k:'gp',t:'GP: '+state.gp});
+  if(state.prov)items.push({k:'prov',t:'省: '+(PROVS.filter(function(p){return p.code===state.prov;})[0]||{}).name});
+  if(state.city)items.push({k:'city',t:'市: '+(CODE_NAME[state.city]||state.city)});
+  if(state.pilot)items.push({k:'pilot',t:state.pilot});
+  if(state.stage)items.push({k:'stage',t:state.stage});
+  if(state.ver)items.push({k:'ver',t:state.ver});
+  if(state.kw)items.push({k:'kw',t:'关键词: '+state.kw});
+  document.getElementById('activeChips').innerHTML=items.map(function(i){
+    return '<span class="chip-removable">'+esc(i.t)+'<button data-k="'+i.k+'" aria-label="移除">×</button></span>';
+  }).join('')+(items.length?'<button class="link-btn" id="chipClear">清空全部</button>':'');
+}
+function renderCards(){
+  var rows=filtered();
+  document.getElementById('hitNum').textContent=rows.length;
+  document.getElementById('totalNum').textContent=ALL.length;
+  renderChips();
+  var grid=document.getElementById('caseGrid');
+  if(!rows.length){
+    var isZeroCity=state.city&&(CASE_COUNT[state.city]||0)===0;
+    grid.innerHTML='<div class="empty-state"><div class="empty-icon">⌕</div><h3>'+(isZeroCity?esc(CODE_NAME[state.city]||state.city)+'：该市暂无收录案例':'未找到匹配案例')+'</h3><p>'+(isZeroCity?'当前案例库仅收录有公开披露的落地案例，该市暂无记录。':'试试放宽筛选条件或清空关键词。')+'</p><div class="empty-actions">'+
+      (isZeroCity?'<button class="btn btn-secondary" id="emptyProv">查看全省</button><button class="btn btn-secondary" id="emptyOnly">只看有案例城市</button>':'')+
+      '<button class="btn btn-primary" id="emptyReset">清空筛选</button></div></div>';
+    return;
+  }
+  grid.innerHTML=rows.map(function(x){
+    var gps=(x.gp_names||[]).map(function(g){return g.name;}).join('、')||'未披露 GP';
+    var sz=x.fund_size_original_value?x.fund_size_original_value+' '+({'CNY':'亿元','USD':'亿美元'}[x.fund_size_original_currency]||x.fund_size_original_currency):'规模未披露';
+    var sub=x.fund_size_usd_100m?'≈ '+num(x.fund_size_usd_100m,2)+' 亿美元':'';
+    return '<article class="case-card" data-id="'+esc(x.case_id)+'">'+
+      '<div class="badge-row"><span class="badge pilot">'+esc(x.pilot_type)+'</span>'+
+      (x.verification_status==='已核验'?'<span class="badge verified">已核验</span>':'<span class="badge pending">'+esc(x.verification_status)+'</span>')+
+      (x.is_key_case==='1'?'<span class="badge key">重点案例</span>':'')+'</div>'+
+      '<h3 class="case-title">'+esc(x.case_name)+'</h3>'+
+      '<div class="case-meta"><span>📍 '+esc(x.city_name)+(x.district?' · '+esc(x.district):'')+'</span><span class="muted">'+esc(x.landing_date||'—')+'</span></div>'+
+      '<div class="case-meta"><span>GP：'+esc(gps)+'</span></div>'+
+      '<div class="case-foot"><div class="case-size">'+esc(sz)+'<small>'+esc(sub)+'</small></div><div class="case-src" title="'+esc(x.source_name||'')+'">来源：'+esc(x.source_name||'公开披露')+'</div></div>'+
+    '</article>';
+  }).join('');
+}
+function openOverlay(){ document.getElementById('overlay').classList.add('open'); }
+function closeOverlay(){ document.getElementById('overlay').classList.remove('open'); }
+function bizLinks(name,role){
+  var q=encodeURIComponent(String(name||'').trim());
+  var isGP=/GP|管理人|基金管理|普通合伙/i.test(String(role||''));
+  var a=[
+    '<a href="https://www.gsxt.gov.cn/index.html" target="_blank" rel="noopener noreferrer" title="国家企业信用信息公示系统（需手动输入企业名称）">国家公示系统 ↗</a>',
+    '<a href="https://www.tianyancha.com/search?key='+q+'" target="_blank" rel="noopener noreferrer">天眼查 ↗</a>',
+    '<a href="https://www.qcc.com/web/search?key='+q+'" target="_blank" rel="noopener noreferrer">企查查 ↗</a>'
+  ];
+  if(isGP)a.push('<a href="https://gs.amac.org.cn/amac-infodisc/res/pof/manager/managerList.html" target="_blank" rel="noopener noreferrer" title="中国证券投资基金业协会私募基金管理人公示">中基协备案 ↗</a>');
+  return '<div class="biz-links">'+a.join('')+'</div>';
+}
+function openDrawer(id){
+  var x=ALL.filter(function(a){return a.case_id===id;})[0]; if(!x)return;
+  document.getElementById('drawerTitle').textContent=x.case_name;
+  var ents=ENTITIES.filter(function(e){return e.case_id===id;});
+  var sz=x.fund_size_original_value?x.fund_size_original_value+' '+({'CNY':'亿元','USD':'亿美元'}[x.fund_size_original_currency]||x.fund_size_original_currency):'未披露';
+  var kv=[
+    ['案例编号',x.case_id],['试点类型',x.pilot_type],['案例类型',x.case_type],['落地日期',x.landing_date||'—'],
+    ['落地地区',x.city_name+(x.district?' · '+x.district:'')+'（标准码 '+x.map_code+'）'],['基金名称',x.fund_name||'—'],
+    ['披露规模',sz+(x.fund_size_usd_100m?'（≈ '+num(x.fund_size_usd_100m,2)+' 亿美元 / '+num(x.fund_size_cny_100m,1)+' 亿元）':'')],
+    ['阶段 / 投向',(x.stage||'—')+' · '+(x.industry_focus||'—')],['公告日',x.announced_date||'—'],
+    ['核验状态',x.verification_status],['相关政策',x.policy_ref_id||'—']
+  ];
+  var html='<dl class="kv">'+kv.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl>';
+  if(x.summary)html+='<div class="section-title">案例摘要</div><div class="summary-box">'+esc(x.summary)+'</div>';
+  html+='<div class="section-title">关联主体（'+ents.length+'）</div><div class="entity-list">'+(ents.length?ents.map(function(e){
+    return '<div class="entity-item"><span class="role">'+esc(e.role)+'</span><strong>'+esc(e.entity_name)+'</strong>'+(e.registered_city?'<div class="note">注册地：'+esc(e.registered_city)+'</div>':'')+(e.note?'<div class="note">'+esc(e.note)+'</div>':'')+bizLinks(e.entity_name,e.role)+'</div>';
+  }).join(''):'<div class="summary-box">暂无关联主体明细</div>')+'</div>';
+  if(x.source_url)html+='<div class="section-title">来源证据</div><div class="summary-box"><a href="'+esc(x.source_url)+'" target="_blank" rel="noopener">'+esc(x.source_name||'查看原文')+' ↗</a></div>';
+  document.getElementById('drawerBody').innerHTML=html;
+  document.getElementById('btnIntentFromCase').dataset.caseId=id;
+  document.getElementById('drawer').classList.add('open');
+  openOverlay();
+}
+function closeDrawer(){ document.getElementById('drawer').classList.remove('open'); if(!document.getElementById('intentModal').classList.contains('open'))closeOverlay(); }
+function renderDirChips(){
+  document.getElementById('dirChips').innerHTML=C.directions.map(function(d){
+    return '<button type="button" class="chip-opt" data-code="'+esc(d.code)+'" aria-pressed="'+(intent.direction===d.code?'true':'false')+'">'+esc(d.label)+'</button>';
+  }).join('');
+}
+function canSubmit(){ return !!C.endpoint; }
+function openIntent(caseRef){
+  if(!canSubmit()){
+    toast('登记服务在当前通道不可用，请通过腾讯云通道打开本案库后登记',true);
+    return;
+  }
+  intent.caseRef=caseRef||''; intent.direction=''; intent.key=mkKey(); intent.submitting=false;
+  var rc=document.getElementById('refChip');
+  if(caseRef){ rc.textContent='关联案例：'+caseRef; rc.classList.add('show'); } else rc.classList.remove('show');
+  ['fName','fContact','fNote'].forEach(function(id){ document.getElementById(id).value=''; });
+  ['errName','errContact','errDir','errForm'].forEach(function(id){ document.getElementById(id).classList.remove('show'); });
+  document.getElementById('noteCount').textContent='0/200';
+  document.getElementById('intentSubmit').textContent='提交登记';
+  document.getElementById('intentSubmit').disabled=false;
+  renderDirChips();
+  document.getElementById('intentModal').classList.add('open');
+  openOverlay();
+}
+function closeIntent(){ document.getElementById('intentModal').classList.remove('open'); if(!document.getElementById('drawer').classList.contains('open'))closeOverlay(); }
+function setErr(id,msg){ var el=document.getElementById(id); el.textContent=msg||''; el.className='field-err'+(msg?' show':''); }
+function submitIntent(){
+  if(intent.submitting)return;
+  var name=document.getElementById('fName').value.trim(), contact=document.getElementById('fContact').value.trim(), note=document.getElementById('fNote').value.trim();
+  var ok=true, first=null;
+  setErr('errName','');setErr('errContact','');setErr('errDir','');setErr('errForm','');
+  if(!name){setErr('errName','请填写称呼或单位');ok=false;first=first||document.getElementById('fName');}
+  else if(name.length>160){setErr('errName','称呼/单位不超过 160 字');ok=false;first=first||document.getElementById('fName');}
+  if(!contact){setErr('errContact','请填写手机、微信或邮箱');ok=false;first=first||document.getElementById('fContact');}
+  else if(contact.length>100){setErr('errContact','联系方式不超过 100 字');ok=false;first=first||document.getElementById('fContact');}
+  if(!intent.direction){setErr('errDir','请选择一个对接方向');ok=false;first=first||document.querySelector('#dirChips .chip-opt');}
+  if(note.length>200){setErr('errForm','补充说明不超过 200 字');ok=false;}
+  if(!ok){ if(first&&first.focus)first.focus(); return; }
+  intent.submitting=true;
+  var btn=document.getElementById('intentSubmit'); btn.disabled=true; btn.textContent='提交中…';
+  var payload={name_or_org:name,contact:contact,direction:intent.direction,direction_note:note,
+    case_ref:intent.caseRef.slice(0,120),request_ts:new Date().toISOString(),
+    idempotency_key:intent.key,source_origin:location.origin};
+  fetch(C.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  .then(function(r){ if(r.status===201||r.ok)return true; throw new Error('HTTP '+r.status); })
+  .then(function(){
+    intent.submitting=false; closeIntent(); toast('已收到，站长将尽快与您联系');
+  })
+  .catch(function(){
+    intent.submitting=false; btn.disabled=false; btn.textContent='重试提交';
+    setErr('errForm','提交失败，请稍后重试；您填写的内容已保留。若持续失败，请通过工作台公示的备用联系渠道联系站长。');
+    toast('提交失败，请稍后重试',true);
+    // 重试复用同一 idempotency_key，避免重复落库
+  });
+}
+function bind(){
+  document.getElementById('backLink').href=window.innerWidth<720?'mobile.html':'index.html';
+  document.getElementById('gpInput').addEventListener('input',function(e){state.gp=e.target.value;syncURL();renderCards();});
+  document.getElementById('gpClear').addEventListener('click',function(){state.gp='';document.getElementById('gpInput').value='';syncURL();renderCards();});
+  ['provSel','pilotSel','stageSel','verSel'].forEach(function(id){
+    document.getElementById(id).addEventListener('change',function(e){
+      var k={provSel:'prov',pilotSel:'pilot',stageSel:'stage',verSel:'ver'}[id];
+      state[k]=e.target.value; if(k==='prov'){state.city='';buildCities();} syncURL();renderCards();
+    });
+  });
+  document.getElementById('citySel').addEventListener('change',function(e){state.city=e.target.value;syncURL();renderCards();});
+  document.getElementById('onlyWithCases').addEventListener('change',function(e){
+    state.onlyWithCases=e.target.checked;
+    if(state.onlyWithCases&&state.city&&!(CASE_COUNT[state.city]||0)){state.city='';}
+    buildCities();syncURL();renderCards();
+  });
+  document.getElementById('kwInput').addEventListener('input',function(e){state.kw=e.target.value;renderCards();});
+  function resetAll(){
+    state={gp:'',prov:'',city:'',pilot:'',stage:'',ver:'',kw:'',onlyWithCases:state.onlyWithCases};
+    document.getElementById('gpInput').value='';document.getElementById('kwInput').value='';
+    ['pilotSel','stageSel','verSel'].forEach(function(id){document.getElementById(id).value='';});
+    buildCities();syncURL();renderCards();
+  }
+  document.getElementById('btnReset').addEventListener('click',resetAll);
+  document.getElementById('activeChips').addEventListener('click',function(e){
+    if(e.target.id==='chipClear'){resetAll();return;}
+    var k=e.target.getAttribute('data-k'); if(!k)return;
+    state[k]=''; if(k==='prov'){state.city='';buildCities();}
+    if(k==='gp')document.getElementById('gpInput').value='';
+    if(k==='kw')document.getElementById('kwInput').value='';
+    if(k==='pilot'||k==='stage'||k==='ver')document.getElementById({pilot:'pilotSel',stage:'stageSel',ver:'verSel'}[k]).value='';
+    syncURL();renderCards();
+  });
+  document.getElementById('caseGrid').addEventListener('click',function(e){
+    if(e.target.id==='emptyReset'){resetAll();return;}
+    if(e.target.id==='emptyProv'){state.city='';buildCities();syncURL();renderCards();return;}
+    if(e.target.id==='emptyOnly'){document.getElementById('onlyWithCases').checked=true;state.onlyWithCases=true;state.city='';buildCities();syncURL();renderCards();return;}
+    var card=e.target.closest('.case-card'); if(card)openDrawer(card.getAttribute('data-id'));
+  });
+  document.getElementById('drawerClose').addEventListener('click',closeDrawer);
+  document.getElementById('drawerClose2').addEventListener('click',closeDrawer);
+  document.getElementById('btnIntentFromCase').addEventListener('click',function(){
+    var id=this.getAttribute('data-case-id'), x=ALL.filter(function(a){return a.case_id===id;})[0];
+    openIntent(x?x.case_name:'');
+  });
+  document.getElementById('btnIntent').addEventListener('click',function(){openIntent('');});
+  document.getElementById('intentClose').addEventListener('click',closeIntent);
+  document.getElementById('intentCancel').addEventListener('click',closeIntent);
+  document.getElementById('overlay').addEventListener('click',function(){closeDrawer();closeIntent();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer();closeIntent();}});
+  ['fName','fContact','fNote'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',function(){
+      intent.key=mkKey(); setErr('errForm','');
+      if(id==='fNote')document.getElementById('noteCount').textContent=this.value.length+'/200';
+    });
+  });
+  document.getElementById('dirChips').addEventListener('click',function(e){
+    var b=e.target.closest('.chip-opt'); if(!b)return;
+    intent.direction=b.getAttribute('data-code'); intent.key=mkKey(); setErr('errDir',''); setErr('errForm','');
+    renderDirChips();
+  });
+  document.getElementById('intentSubmit').addEventListener('click',submitIntent);
+  var btn=document.getElementById('btnIntent');
+  if(!canSubmit()){
+    btn.disabled=true; btn.title='登记服务仅在腾讯云通道可用，请从微信/腾讯云入口打开';
+    btn.textContent='登记合作意向（仅腾讯云通道）';
+  }
+}
+readURL();renderKpi();initSelects();renderCards();bind();
+})();
+</script>
+</body>
+</html>
