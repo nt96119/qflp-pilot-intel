@@ -151,9 +151,11 @@ def fetch_feed(feed, cfg):
             desc = clean_text(it.findtext("description"))[:500]
             src_el = it.find("source")
             src_name = clean_text(src_el.text) if src_el is not None else ""
+            src_url = (src_el.get("url") or "").strip() if src_el is not None else ""
             if title and link:
                 items.append({"title": title, "url": link, "publish_date": pub or "",
-                              "summary": desc, "source_name": src_name, "channel": feed["id"]})
+                              "summary": desc, "source_name": src_name, "publisher_url": src_url,
+                              "channel": feed["id"]})
     elif kind == "gdelt":
         obj = json.loads(raw.decode("utf-8"))
         for a in obj.get("articles", []):
@@ -348,8 +350,14 @@ def main():
         if u != raw_u and fingerprint(it["title"], it["publish_date"], raw_u) in known_fp:
             continue  # 聚合域名下的旧指纹也视为已知，避免切换链接后重复入库
         city, code = match_city(f"{it['title']} {it.get('summary','')}", city_index=city_index)
+        # 真实媒体域判定：优先用跳转解析结果，其次用 RSS <source url> 给出的发布方官址
+        ref_u = u
+        if is_gnews(u):
+            pu = (it.get("publisher_url") or "").strip()
+            if pu.startswith("http"):
+                ref_u = pu
         rec = {**it, "url": u, "norm_url": u, "fingerprint": fp, "city_name": city, "city_code": code,
-               **cls, "official": is_official(u), "domain": reg_domain(u)}
+               **cls, "official": is_official(u) or is_official(ref_u), "domain": reg_domain(ref_u)}
         key = it["title"].strip().lower()
         if key not in pool:
             pool[key] = rec
