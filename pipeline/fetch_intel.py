@@ -178,13 +178,63 @@ def classify(item):
             "evidence_quote": text[:300]}
 
 
-def match_city(text, cities):
+def build_city_index(cities):
+    """按名称长度降序建立匹配索引，避免短名子串抢占长名（如「吉林」误命中「吉林省」）。"""
+    terms = []
     for c in cities:
         name = c.get("city_name", "")
-        base = name.rstrip("市") if name.endswith("市") else name
-        if len(base) >= 2 and (name in text or base in text):
-            return name, c.get("city_code", "")
+        if not name:
+            continue
+        terms.append((name, name, c.get("city_code", "")))
+        base = name[:-1] if name.endswith("市") else name
+        if len(base) >= 2 and base != name:
+            terms.append((base, name, c.get("city_code", "")))
+    terms.sort(key=lambda x: -len(x[0]))
+    return terms
+
+
+def match_city(text, cities=None, city_index=None):
+    idx = city_index or build_city_index(cities or [])
+    for term, name, code in idx:
+        pos = text.find(term)
+        while pos >= 0:
+            after = text[pos + len(term):pos + len(term) + 1]
+            # 简称不得紧贴「省」，避免「吉林省」被误判为「吉林市」
+            if not (term != name and after == "省"):
+                return name, code
+            pos = text.find(term, pos + 1)
     return "全国", "全国"
+
+
+def build_city_feeds(cities, today, cfg):
+    """生成全国地级市分片定向巡检 feed；默认 7 天覆盖全部 341 市，可一键全量。"""
+    cs = cfg.get("city_scan") or {}
+    if not cs.get("enabled"):
+        return [], {"enabled": False}
+    full = os.environ.get("QFLP_FULL_CITY_SCAN", "").strip() == "1"
+    shards = max(1, int(cs.get("shards", 7)))
+    shard = datetime.strptime(today, "%Y-%m-%d").toordinal() % shards
+    selected = cities if full else [c for i, c in enumerate(cities) if i % shards == shard]
+    feeds = []
+    for c in selected:
+        name = c.get("city_name", "")
+        base = name[:-1] if name.endswith("市") else name
+        if not base:
+            continue
+        q = cs.get("query_template", '"{city}" QFLP').replace("{city}", base)
+        feeds.append({
+            "id": f"city_{c.get('city_code', name)}",
+            "name": f"地级市定向 · {name}",
+            "kind": cs.get("kind", "rss"),
+            "core": bool(cs.get("core", False)),
+            "query": q,
+            "url": cs.get("url", "https://www.bing.com/news/search?q={query}&format=rss&setlang=zh-cn&cc=CN"),
+        })
+    return feeds, {
+        "enabled": True, "full_scan": full, "shards": shards,
+        "shard": None if full else shard, "cities_total": len(cities),
+        "cities_scanned": len(feeds),
+    }
 
 
 def main():
@@ -199,6 +249,7 @@ def main():
 
     cfg = json.load(open(args.config, encoding="utf-8"))
     cities = json.load(open(args.cities, encoding="utf-8"))["cities"]
+    city_index = build_city_index(cities)
     base = json.load(open(args.baseline, encoding="utf-8"))
     today = args.target_date or now_cst().strftime("%Y-%m-%d")
     start = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=args.window_days)).date().isoformat()
@@ -211,9 +262,10 @@ def main():
     if os.path.exists(fp_file):
         known_fp.update(json.load(open(fp_file, encoding="utf-8")))
 
-    feeds = cfg["feeds"]
+    city_feeds, city_scan_meta = build_city_feeds(cities, today, cfg)
+    feeds = cfg["feeds"] + city_feeds
     results = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=cfg.get("max_workers", 6)) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=cfg.get("max_workers", 8)) as ex:
         futs = {ex.submit(fetch_feed, f, cfg): f for f in feeds}
         for fut in concurrent.futures.as_completed(futs):
             f = futs[fut]
@@ -244,7 +296,7 @@ def main():
             cls = classify(it)
             if not cls:
                 continue
-            city, code = match_city(f"{it['title']} {it.get('summary','')}", cities)
+            city, code = match_city(f"{it['title']} {it.get('summary','')}", city_index=city_index)
             rec = {**it, "norm_url": u, "fingerprint": fp, "city_name": city, "city_code": code,
                    **cls, "official": is_official(u), "domain": reg_domain(u)}
             key = it["title"].strip().lower()
@@ -299,7 +351,8 @@ def main():
                  "generated_at": now_cst().isoformat(timespec="seconds"),
                  "core_feed_fail_rate": round(core_fail, 4), "abort": abort,
                  "feeds_total": len(results), "feeds_ok": sum(1 for r in results if r.get("http", 0) == 200),
-                 "candidates_verified": len(verified), "candidates_pending": len(pending)},
+                 "candidates_verified": len(verified), "candidates_pending": len(pending),
+                 "city_scan": city_scan_meta},
         "feed_status": [{k: v for k, v in r.items() if k != "items"} for r in results],
         "verified": verified, "pending": pending,
     }
